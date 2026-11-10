@@ -46,9 +46,18 @@ Corresponde a la semana 8 del curso. Partes de lo que dejaron Adrián y Ernesto:
 
 ## 6. Informe final (`notebooks/05_informe_final.ipynb`)
 
-- [ ] Integrar las secciones de Adrián y Ernesto.
-- [ ] Redactar las secciones 1 (problema y audiencia), 2 (posicionamiento), 3 (marco teórico y extensión respecto a la clase), 8 (robustez), 9 (madurez de la evidencia y deudas abiertas), 10 (ética, integridad y riesgos, incluido el uso de IA) y 11 (conclusiones y contribución).
-- [ ] Revisar que cada dimensión de la rúbrica (tabla de la sección 9 de `PROYECTO.md`) tenga su sección.
+El profesor pidió: resumen, métricas, gráficos y argumentar cuál es el mejor modelo **según cada caso**. Estructura completa en la sección 9 de `PROYECTO.md`.
+
+- [ ] Integrar los borradores de Adrián y Ernesto.
+- [ ] 1. Resumen ejecutivo, con la tabla corta "si tu caso es X, usa Y". Se escribe al final.
+- [ ] 2. Problema y datos.
+- [ ] 3. Método.
+- [ ] 4. Métricas generales: todos los modelos, también los que pierden, con `summarize()`.
+- [ ] 5. Gráficos: banda con violaciones, cobertura contra nominal, error por hora, 2019 frente a 2020.
+- [ ] 6. Mejor modelo según cada caso, con `best_by_case()`: por zona, tipo de hora, tipo de día, normal frente a COVID, tipo de decisión, recursos disponibles y frente a ENTSO-E. Cada caso con métrica, gráfico y argumento de 3–4 líneas.
+- [ ] 7. Recomendación final: tabla caso, modelo, por qué, riesgo.
+- [ ] 8. Alcance y límites: nivel de análisis, qué se puede afirmar y qué no, pendientes.
+- [ ] 9. Ética, reproducibilidad y declaración del uso de IA.
 - [ ] Ejecutar el notebook final de principio a fin.
 
 ## 7. Presentación ejecutiva (`reports/presentacion/`)

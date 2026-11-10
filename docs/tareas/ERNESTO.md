@@ -48,7 +48,7 @@ El archivo ya existe con cuatro pruebas que hoy se saltan porque el pipeline no 
 - [ ] LightGBM local: un modelo por zona.
 - [ ] LightGBM global: un solo modelo sobre las 4 zonas, con la zona como variable categórica y escalado por serie (por ejemplo, dividir por la media de train de cada zona).
 - [ ] Elegir hiperparámetros con `inner_validation_split()` de `src/validation.py`, nunca con el test.
-- [ ] Registrar el tiempo de entrenamiento de cada modelo.
+- [ ] Registrar el tiempo de entrenamiento de cada modelo en `outputs/train_times.csv` (mismo formato que Adrián). Se usa en el caso "por recursos" del informe.
 
 ## 4. Modelos de Deep Learning (`src/models_dl.py`)
 
@@ -74,7 +74,7 @@ Todos tus modelos deben entregar `lower_80`, `upper_80`, `lower_95`, `upper_95`.
 
 ## 7. Informe
 
-- [ ] Redactar la sección 6 (diseño metodológico y checklist anti-leakage) y la parte de ML/DL de las secciones 7 y 8.
+- [ ] Redactar en un borrador markdown que Diego integre: la parte de ML/DL de la sección 3 (Método), incluido el pipeline sin fugas, y notas para los casos de la sección 6 donde tus modelos ganen o pierdan.
 
 ## Entrega a Diego
 

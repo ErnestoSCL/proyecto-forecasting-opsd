@@ -37,6 +37,7 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 - [ ] `violations()`: tasa total, superior (`y > upper`) e inferior (`y < lower`).
 - [ ] `interval_width()`.
 - [ ] `summarize()`: tabla por modelo y zona con MAE, MASE, cobertura, violaciones y ancho. Todos la usan para que las tablas sean comparables.
+- [ ] `best_by_case()`: mejor modelo por zona, tipo de hora (punta/valle), tipo de día (laborable/fin de semana/feriado) y periodo (2019/COVID 2020). Alimenta la sección 6 del informe final.
 - [ ] `plot_forecast_with_interval()`: serie real, pronóstico, banda sombreada y violaciones marcadas en rojo. Este es el gráfico estándar del proyecto.
 
 ## 4b. Intervalos y guardado de predicciones (`src/intervals.py`, `src/schema.py`)
@@ -69,12 +70,13 @@ Todos los modelos deben producir intervalos al 80 % y 95 % y guardarse con el fo
 - [ ] Diagnóstico de residuos del mejor modelo estadístico: Ljung-Box, Jarque-Bera y ARCH LM.
 - [ ] Gráfico con banda e intervalos para cada modelo en al menos una zona y un fold representativo.
 - [ ] Tabla de resultados por modelo y zona: MAE, MASE, cobertura 80 % y 95 %, violaciones.
+- [ ] Guardar el tiempo de entrenamiento de cada modelo en `outputs/train_times.csv` (columnas `model, zone, fold, seconds`). Se usa en el caso "por recursos" del informe.
 
 **Cuidado con el tiempo de cómputo:** SARIMAX sobre 5 zonas y 12 folds es lento. Ajusta una vez por fold y actualiza el estado día a día (`results.append` o `results.apply` en statsmodels) en lugar de reajustar cada día. Si aun así es lento, limita la ventana de entrenamiento y documéntalo.
 
 ## 7. Informe
 
-- [ ] Redactar en `05_informe_final.ipynb` (o en un borrador markdown que Diego integre) las secciones 4 (Datos), 5 (EDA) y la parte estadística de la sección 7.
+- [ ] Redactar en un borrador markdown que Diego integre: la parte de datos de la sección 2 (Problema y datos) y la parte estadística de la sección 3 (Método) del informe final.
 
 ## Entrega a Ernesto
 

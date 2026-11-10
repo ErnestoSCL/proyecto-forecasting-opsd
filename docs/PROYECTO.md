@@ -32,6 +32,7 @@ Documento de referencia del grupo. Reúne el enunciado del curso, las decisiones
 
 - Usar la mayor cantidad posible de métodos vistos en el curso.
 - Incluir intervalos en las predicciones y mostrarlos en los gráficos de las series.
+- El notebook final debe tener resumen, métricas y gráficos, y argumentar cuál es el mejor modelo **según cada caso**, no un único ganador.
 - Evaluar los intervalos con la proporción de coberturas: una **cobertura** ocurre cuando $Y_{t+h} \in [L_t, U_t]$ y una **violación** cuando $Y_{t+h} \notin [L_t, U_t]$. Un intervalo al 95 % debe cumplir $P(Y_{t+h} \in [L_t, U_t]) \approx 0.95$. El 0.95 es la cobertura nominal, no una meta de MSE ni de $R^2$.
 
 ---
@@ -262,25 +263,40 @@ semanas 1–3 del curso     semanas 4–7                semana 8         30 de 
 
 ---
 
-## 9. Informe final y rúbrica
+## 9. Informe final
 
-El notebook `05_informe_final.ipynb` se evalúa como un paper con once dimensiones ponderadas (suma 100).
+El notebook `05_informe_final.ipynb` sigue la indicación del profesor (resumen, métricas, gráficos y mejor modelo según cada caso) y cierra con un apartado breve que cubre lo que pide la rúbrica.
 
-| Sección del informe | Dimensión | Peso | Qué debe demostrar | Aporta |
+### Parte principal
+
+| # | Sección | Contenido | Dimensión que cubre | Aporta |
 |---|---|---|---|---|
-| 1. Problema y audiencia | D1 Problema, relevancia y alineación con audiencia | 12 | Un problema real con usuario claro y costo de cada error | Diego |
-| 2. Posicionamiento | D2 Posicionamiento ontológico y nivel de análisis | 8 | Nivel operacional; evidencia asociativa, no causal | Diego |
-| 3. Marco teórico | D4 Marco teórico y estado del arte | 8 | Pronóstico como distribución, cobertura, extensión respecto a la clase | Diego |
-| 4. Datos | D6 Datos, materiales y reproducibilidad | 10 | Contrato de datos, hash, receipt, matriz de disponibilidad | Adrián |
-| 5. EDA | D5 | — | Estacionalidades, estacionariedad, feriados, COVID | Adrián |
-| 6. Diseño metodológico | D5 Diseño metodológico | 12 | Walk-forward, embargo, checklist anti-leakage | Adrián y Ernesto |
-| 7. Modelos y resultados | D7 Análisis, validez y robustez · D8 Resultados e interpretación | 12 + 8 | Tabla comparativa, gráficos con bandas, cobertura y violaciones | Todos |
-| 8. Robustez | D7 | — | Por zona, por fold, 2019 frente a 2020, ablación ENTSO-E | Ernesto y Diego |
-| 9. Madurez de la evidencia | D3 Madurez epistémica y evidencia | 12 | Qué está probado, qué no, deudas abiertas | Diego |
-| 10. Ética y riesgos | D9 Ética, integridad y riesgos | 6 | Datos públicos, riesgo de déficit, uso de IA declarado | Diego |
-| 11. Conclusiones | D10 Claridad · D11 Contribución | 6 + 6 | Recomendación ejecutiva y aporte frente a la clase | Diego |
+| 1 | Resumen ejecutivo | Problema, qué hicimos y recomendación principal; tabla corta "si tu caso es X, usa Y" | D1, D10 | Diego |
+| 2 | Problema y datos | Decisión day-ahead, audiencia, costo de cada error, 5 series, variables disponibles de antemano, extensión respecto a la clase | D1, D4, D6 | Adrián y Diego |
+| 3 | Método | Walk-forward con embargo, pipeline sin fugas, los 10 modelos y cómo se obtiene cada intervalo | D5 | Adrián y Ernesto |
+| 4 | Métricas generales | Todos los modelos, también los que pierden: MAE, MASE, cobertura 80/95 %, violaciones, ancho, CRPS, tiempo de entrenamiento | D7, D8 | Todos |
+| 5 | Gráficos | Serie con banda y violaciones, cobertura contra nominal, error por hora, 2019 frente a 2020 | D8 | Todos |
+| 6 | Mejor modelo según cada caso | Una subsección por caso, con métrica, gráfico y argumento | D7, D11 | Diego (con `best_by_case`) |
+| 7 | Recomendación final | Tabla de decisión: caso, modelo, por qué, riesgo | D11 | Diego |
 
-La monografía del curso (secciones 1.13 y 1.14) es un buen modelo para las secciones 2, 9 y 10.
+### Casos de la sección 6
+
+| Caso | Pregunta |
+|---|---|
+| 6.1 Por zona | ¿El mejor modelo es el mismo en las 4 zonas y en el total? |
+| 6.2 Por tipo de hora | ¿Quién predice mejor los picos y quién los valles? |
+| 6.3 Por tipo de día | Laborables, fines de semana y feriados |
+| 6.4 Normal frente a cambio de régimen | 2019 frente al COVID de 2020 |
+| 6.5 Por tipo de decisión | P50 para generación base frente a intervalo para dimensionar reserva |
+| 6.6 Por recursos disponibles | Precisión frente a tiempo de entrenamiento y mantenimiento |
+| 6.7 Frente al operador | ¿Reemplazar, complementar o mantener el pronóstico de ENTSO-E? |
+
+### Apartado final
+
+| # | Sección | Contenido | Dimensión | Aporta |
+|---|---|---|---|---|
+| 8 | Alcance y límites | Nivel de análisis operacional, qué se puede afirmar y qué no, pendientes | D2, D3 | Diego |
+| 9 | Ética, reproducibilidad y uso de IA | Licencia de los datos, cómo reproducir, declaración del uso de IA | D6, D9 | Diego |
 
 ---
 

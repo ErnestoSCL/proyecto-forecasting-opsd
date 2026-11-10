@@ -36,6 +36,17 @@ def summarize(predictions, train_scale):
     raise NotImplementedError("Etapa 1 — Adrián (A)")
 
 
+def best_by_case(predictions, train_times=None):
+    """Mejor modelo por caso: zona, tipo de hora (punta/valle), tipo de día
+    (laborable/fin de semana/feriado) y periodo (2019 / COVID 2020).
+
+    Devuelve una tabla ``caso, segmento, mejor_modelo_mae, mejor_modelo_cobertura``
+    que alimenta la sección 6 del informe final. ``train_times`` (de
+    ``outputs/train_times.csv``) permite agregar el caso de recursos disponibles.
+    """
+    raise NotImplementedError("Etapa 1 — Adrián (A)")
+
+
 def pinball_loss(y, q_pred, tau):
     raise NotImplementedError("Etapa 3 — Diego (C)")
 
