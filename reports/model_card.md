@@ -1,6 +1,6 @@
 # Model Card — Pronóstico probabilístico de demanda eléctrica (OPSD Germany)
 
-> Responsable: Integrante C (etapa 3). Completar con los resultados finales.
+> Responsable: Diego (etapa 3). Completar con los resultados finales.
 
 ## 1. Detalles del modelo
 - Nombre y versión:

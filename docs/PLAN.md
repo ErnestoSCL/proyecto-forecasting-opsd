@@ -2,14 +2,20 @@
 
 El proyecto avanza en relevo, en el mismo orden progresivo del curso (de lo simple a lo complejo). Cada integrante empieza cuando el anterior entrega.
 
+| Rol | Integrante | Etapa |
+|---|---|---|
+| A | **Adrián** | Datos y base estadística (9–15 nov) |
+| B | **Ernesto** | Machine Learning y Deep Learning (16–22 nov) |
+| C | **Diego** | Probabilístico, MLOps y comunicación (23–29 nov) |
+
 ```
-Integrante A  ──entrega──►  Integrante B  ──entrega──►  Integrante C  ──►  Entrega final
+Adrián (A)    ──entrega──►  Ernesto (B)   ──entrega──►  Diego (C)     ──►  Entrega final
 (semanas 1–3)               (semanas 4–7)               (semana 8)
 Datos + base estadística    ML + Deep Learning          Probabilístico + MLOps + comunicación
 9 – 15 nov                  16 – 22 nov                 23 – 29 nov                30 nov
 ```
 
-## Etapa 1 — Integrante A (contenido de semanas 1–3) · 9–15 nov
+## Etapa 1 — Adrián (A) (contenido de semanas 1–3) · 9–15 nov
 
 | Tarea | Archivo |
 |---|---|
@@ -21,9 +27,9 @@ Datos + base estadística    ML + Deep Learning          Probabilístico + MLOps
 | EDA: STL, estacionalidad 24/168/anual, ADF/KPSS, ACF/PACF, feriados, COVID | `notebooks/01_eda.ipynb` |
 | Seasonal Naive 24/168, ETS, ARIMA, SARIMA, SARIMAX (exógena: pronóstico ENTSO-E), todos con intervalos | `src/models_stats.py`, `notebooks/02_modelos_estadisticos.ipynb` |
 
-**Entrega a B (15 nov):** módulos funcionando, folds congelados, predicciones en `outputs/predictions/` con el formato de `src/schema.py`, tabla de resultados (la vara a superar).
+**Entrega a Ernesto (15 nov):** módulos funcionando, folds congelados, predicciones en `outputs/predictions/` con el formato de `src/schema.py`, tabla de resultados (la vara que Ernesto debe superar).
 
-## Etapa 2 — Integrante B (contenido de semanas 4–7) · 16–22 nov
+## Etapa 2 — Ernesto (B) (contenido de semanas 4–7) · 16–22 nov
 
 | Tarea | Archivo |
 |---|---|
@@ -34,9 +40,9 @@ Datos + base estadística    ML + Deep Learning          Probabilístico + MLOps
 | LSTM y N-BEATS | `src/models_dl.py` |
 | Ablación con/sin pronóstico ENTSO-E | `notebooks/03_modelos_ml_dl.ipynb` |
 
-**Entrega a C (22 nov):** predicciones de todos los modelos (A + B) en formato común, tabla comparativa completa, notas de qué funcionó y qué no.
+**Entrega a Diego (22 nov):** predicciones de todos los modelos (A + B) en formato común, tabla comparativa completa, notas de qué funcionó y qué no.
 
-## Etapa 3 — Integrante C (contenido de semana 8) · 23–29 nov
+## Etapa 3 — Diego (C) (contenido de semana 8) · 23–29 nov
 
 | Tarea | Archivo |
 |---|---|
@@ -54,7 +60,7 @@ Datos + base estadística    ML + Deep Learning          Probabilístico + MLOps
 1. **El formato de predicciones (`src/schema.py`) no cambia** después de la etapa 1: es lo que conecta las tres etapas.
 2. **Una entrega se acepta solo si corre:** el siguiente integrante ejecuta el código del anterior en su máquina antes de empezar.
 3. **La fecha de entrega es fija:** lo que no esté listo se registra como deuda abierta en el informe y la cadena sigue.
-4. **Folds y métricas los define A y no se modifican** sin avisar a todo el grupo.
+4. **Folds y métricas los define Adrián y no se modifican** sin avisar a todo el grupo.
 
 ## Correspondencia del informe final con la rúbrica
 

@@ -1,4 +1,4 @@
-"""Backtesting walk-forward con embargo. Responsable: Integrante A (etapa 1).
+"""Backtesting walk-forward con embargo. Responsable: Adrián (A) (etapa 1).
 
 Los folds se congelan al final de la etapa 1 y todos los modelos usan exactamente los mismos.
 """
@@ -13,4 +13,4 @@ def walk_forward_folds(index, test_start, test_end, freq="MS", horizon=HORIZON, 
 
     Devuelve una lista de dicts ``{fold, train_end, test_start, test_end}``.
     """
-    raise NotImplementedError("Etapa 1 — Integrante A")
+    raise NotImplementedError("Etapa 1 — Adrián (A)")

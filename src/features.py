@@ -1,4 +1,4 @@
-"""Feature engineering temporal sin fugas. Responsable: Integrante B (etapa 2).
+"""Feature engineering temporal sin fugas. Responsable: Ernesto (B) (etapa 2).
 
 Checklist anti-leakage:
 1. Lags con ``shift()``; ninguno menor que el horizonte cuando el pronóstico es directo.
@@ -12,17 +12,17 @@ WINDOWS = [24, 168]
 
 
 def add_lags(df, lags=LAGS):
-    raise NotImplementedError("Etapa 2 — Integrante B")
+    raise NotImplementedError("Etapa 2 — Ernesto (B)")
 
 
 def add_rolling(df, windows=WINDOWS):
-    raise NotImplementedError("Etapa 2 — Integrante B")
+    raise NotImplementedError("Etapa 2 — Ernesto (B)")
 
 
 def add_calendar(df):
     """Codificación cíclica (hora, día de semana, mes) y feriados alemanes."""
-    raise NotImplementedError("Etapa 2 — Integrante B")
+    raise NotImplementedError("Etapa 2 — Ernesto (B)")
 
 
 def build_features(df):
-    raise NotImplementedError("Etapa 2 — Integrante B")
+    raise NotImplementedError("Etapa 2 — Ernesto (B)")

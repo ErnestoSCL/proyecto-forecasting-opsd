@@ -99,7 +99,7 @@ sha256sum data/germany_energy.csv
 
 ## Organización del equipo
 
-Trabajo en relevo progresivo (A → B → C), siguiendo el orden del curso. Ver [`docs/PLAN.md`](docs/PLAN.md).
+Trabajo en relevo progresivo: **Adrián** (A) → **Ernesto** (B) → **Diego** (C), siguiendo el orden del curso. Ver [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Datos y licencia
 
