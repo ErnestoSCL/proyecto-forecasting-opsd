@@ -1,0 +1,14 @@
+numpy>=1.26,<3
+pandas>=2.1,<3
+scipy>=1.11,<2
+statsmodels>=0.14,<0.15
+statsforecast>=1.7,<3
+scikit-learn>=1.4,<2
+lightgbm>=4,<5
+torch>=2.2,<3
+holidays>=0.45,<1
+matplotlib>=3.8,<4
+seaborn>=0.13,<0.14
+jupyterlab>=4,<5
+nbformat>=5.9,<6
+pytest>=8,<9
