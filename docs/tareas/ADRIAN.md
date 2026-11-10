@@ -12,6 +12,7 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 - [ ] Clonar el repositorio, crear `.venv` e instalar `requirements.txt`.
 - [ ] Verificar que `python -m pytest -q` pasa.
 - [ ] Completar en el README cualquier paso de instalación que falte (por ejemplo, PyTorch en CPU).
+- [ ] Opcional: workflow de GitHub Actions que instale dependencias y corra `pytest` en cada push.
 
 ## 2. Carga y contrato de datos (`src/data.py`)
 
@@ -26,7 +27,8 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 - [ ] `walk_forward_folds()`: 12 folds mensuales en 2019 con train expansivo y embargo de 24 h.
 - [ ] Folds adicionales de drift: marzo a septiembre de 2020, marcados aparte.
 - [ ] Dentro de cada fold, pronósticos day-ahead: cada día a las 00:00 UTC se predicen las 24 horas siguientes.
-- [ ] Guardar la definición de folds (por ejemplo `outputs/folds.csv`) para que Ernesto y Diego usen exactamente los mismos.
+- [ ] `inner_validation_split()`: últimos 28 días del train de cada fold para elegir hiperparámetros, sin tocar el test.
+- [ ] `save_folds()` y `load_folds()`: guardar la definición en `outputs/folds.csv` para que Ernesto y Diego usen exactamente los mismos.
 
 ## 4. Métricas y gráficos (`src/metrics.py`, `src/plots.py`)
 
@@ -34,7 +36,14 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 - [ ] `coverage()`: proporción de observaciones con `lower <= y <= upper`.
 - [ ] `violations()`: tasa total, superior (`y > upper`) e inferior (`y < lower`).
 - [ ] `interval_width()`.
+- [ ] `summarize()`: tabla por modelo y zona con MAE, MASE, cobertura, violaciones y ancho. Todos la usan para que las tablas sean comparables.
 - [ ] `plot_forecast_with_interval()`: serie real, pronóstico, banda sombreada y violaciones marcadas en rojo. Este es el gráfico estándar del proyecto.
+
+## 4b. Intervalos y guardado de predicciones (`src/intervals.py`, `src/schema.py`)
+
+- [ ] `residual_quantiles()` y `empirical_interval()`: intervalo al 80 % y 95 % a partir de cuantiles empíricos de residuos. Lo usas para Seasonal Naive y ENTSO-E, y Ernesto lo reutiliza como intervalo conformal.
+- [ ] `save_predictions()`: valida con `validate_predictions()` y guarda en `outputs/predictions/<modelo>.csv`.
+- [ ] `load_predictions()`: lee y concatena las predicciones guardadas.
 
 ## 5. Análisis exploratorio (`notebooks/01_eda.ipynb`)
 
@@ -69,7 +78,7 @@ Todos los modelos deben producir intervalos al 80 % y 95 % y guardarse con el fo
 
 ## Entrega a Ernesto
 
-- [ ] Módulos `data.py`, `validation.py`, `metrics.py`, `plots.py` y `models_stats.py` funcionando.
+- [ ] Módulos `data.py`, `validation.py`, `intervals.py`, `metrics.py`, `plots.py`, `models_stats.py` y las funciones de guardado de `schema.py` funcionando.
 - [ ] Folds congelados y guardados.
 - [ ] Predicciones en `outputs/predictions/`: ENTSOE, SNaive24, SNaive168, ETS, ARIMA, SARIMA, SARIMAX. Cada archivo pasa `validate_predictions()`.
 - [ ] Notebooks 01 y 02 ejecutados de principio a fin.

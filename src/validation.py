@@ -14,3 +14,20 @@ def walk_forward_folds(index, test_start, test_end, freq="MS", horizon=HORIZON, 
     Devuelve una lista de dicts ``{fold, train_end, test_start, test_end}``.
     """
     raise NotImplementedError("Etapa 1 — Adrián (A)")
+
+
+def inner_validation_split(train_index, val_days=28):
+    """Separa los últimos ``val_days`` días del train para elegir hiperparámetros.
+
+    El test del fold nunca se usa para elegir hiperparámetros.
+    """
+    raise NotImplementedError("Etapa 1 — Adrián (A)")
+
+
+def save_folds(folds, path):
+    """Guarda la definición de folds (``outputs/folds.csv``) para que todos usen los mismos."""
+    raise NotImplementedError("Etapa 1 — Adrián (A)")
+
+
+def load_folds(path):
+    raise NotImplementedError("Etapa 1 — Adrián (A)")

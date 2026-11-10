@@ -14,7 +14,7 @@ Corresponde a la semana 8 del curso. Partes de lo que dejaron Adrián y Ernesto:
 
 ## 1. LightGBM cuantílico (`src/probabilistic.py`)
 
-- [ ] `lgbm_quantile()`: un LightGBM con `objective="quantile"` por cada cuantil (P2.5, P10, P50, P90, P97.5), usando las features de Ernesto y los folds de Adrián.
+- [ ] `lgbm_quantile()`: un LightGBM con `objective="quantile"` por cada cuantil (P2.5, P10, P50, P90, P97.5). Obtener los datos con `make_fold_dataset()` de Ernesto y los folds de Adrián; no armar features a mano.
 - [ ] Corregir cruces de cuantiles (ordenar los cuantiles por fila si alguno queda invertido).
 - [ ] Guardar en `outputs/predictions/LGBM_quantile.csv` con `y_hat = P50`, intervalo 80 % = P10–P90 e intervalo 95 % = P2.5–P97.5.
 
@@ -54,6 +54,7 @@ Corresponde a la semana 8 del curso. Partes de lo que dejaron Adrián y Ernesto:
 ## 7. Presentación ejecutiva (`reports/presentacion/`)
 
 - [ ] De 10 a 12 diapositivas: problema, datos, método, resultados, intervalos, drift, recomendación.
+- [ ] Definir el supuesto de costo por MW de error (déficit y exceso). Citar una fuente o declararlo explícitamente como supuesto.
 - [ ] Traducir el error a negocio. Ejemplos: qué significa el MAE en MW frente a la demanda media de la zona; cuántas horas al año la demanda supera el P97.5 (riesgo de déficit); cuánto más angosto es el intervalo del mejor modelo frente al naive.
 - [ ] Una diapositiva con la recomendación: qué modelo adoptar y por qué, comparado contra ENTSO-E.
 
@@ -61,5 +62,6 @@ Corresponde a la semana 8 del curso. Partes de lo que dejaron Adrián y Ernesto:
 
 - [ ] Pedir a Adrián y Ernesto que clonen el repositorio desde cero y ejecuten todo para confirmar la reproducibilidad.
 - [ ] README final con el orden de ejecución y los resultados principales.
+- [ ] Congelar versiones exactas: `pip freeze > requirements.lock.txt`.
 - [ ] Rama `etapa-c-diego` integrada a `main` y tests pasando.
 - [ ] Entrega el 30 de noviembre.

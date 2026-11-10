@@ -125,6 +125,23 @@ Pronóstico **day-ahead**: cada día a las 00:00 UTC se emiten las 24 horas sigu
 - Los folds se definen una sola vez en `src/validation.py` y todos los modelos usan exactamente los mismos.
 - El test de cada fold no participa en la selección de hiperparámetros. Para elegir hiperparámetros se usa un bloque de validación dentro del train.
 
+### Pipeline de features (entregable 2)
+
+Todos los modelos de ML y DL obtienen sus datos con una sola llamada:
+
+```python
+X_train, y_train, X_test, y_test, pipeline = make_fold_dataset(panel, fold)
+```
+
+`src/features.py` separa dos tipos de paso:
+
+| Tipo | Ejemplos | Dónde se calcula |
+|---|---|---|
+| Sin estado | Lags, ventanas causales, calendario, feriados | Sobre toda la serie (solo miran hacia atrás) |
+| Con estado | Escalado por zona, imputación de features | `FeaturePipeline.fit` con el train del fold, nunca con el test |
+
+`make_fold_dataset` toma los límites del fold de `src/validation.py`, descarta el embargo, ajusta el pipeline con el train y transforma train y test. `tests/test_features.py` verifica que no haya fugas: cambiar un valor futuro no altera features pasadas, no hay demanda real contemporánea entre las features y `fit` no depende del bloque de test.
+
 ### Checklist anti-leakage
 
 1. Lags construidos con `shift()` y nunca menores a 24 h, porque el pronóstico se emite un día antes.
@@ -161,9 +178,9 @@ Todos los modelos guardan sus predicciones en `outputs/predictions/<modelo>.csv`
 
 | Familia | Cómo se obtiene el intervalo |
 |---|---|
-| Seasonal Naive | Cuantiles empíricos de los residuos de train |
+| Seasonal Naive y benchmark ENTSO-E | Cuantiles empíricos de los residuos de train (`src/intervals.py`) |
 | ETS, ARIMA, SARIMA, SARIMAX | Intervalos nativos de statsmodels |
-| LightGBM local y global, LSTM, N-BEATS | Intervalo conformal: cuantiles empíricos de los residuos en un bloque de calibración dentro del train |
+| LightGBM local y global, LSTM, N-BEATS | Intervalo conformal con `src/intervals.py`: cuantiles empíricos de los residuos en un bloque de calibración dentro del train |
 | LightGBM cuantílico | Un modelo por cuantil (P2.5, P10, P50, P90, P97.5) |
 
 ---
@@ -194,13 +211,14 @@ Cada modelo debe compararse contra el Seasonal Naive y contra ENTSO-E bajo los m
 proyecto-forecasting-opsd/
 ├── data/                  dataset curado, receipt y ficha
 ├── src/
-│   ├── schema.py          contrato de predicciones (listo)
+│   ├── schema.py          contrato de predicciones (listo); guardar y leer predicciones: Adrián
 │   ├── data.py            Adrián
-│   ├── validation.py      Adrián
-│   ├── metrics.py         Adrián (puntuales y cobertura), Diego (pinball, CRPS, Kupiec)
+│   ├── validation.py      Adrián (folds, validación interna, guardar folds)
+│   ├── intervals.py       Adrián (intervalos por cuantiles de residuos, los reutiliza Ernesto)
+│   ├── metrics.py         Adrián (puntuales, cobertura, tabla resumen), Diego (pinball, CRPS, Kupiec)
 │   ├── plots.py           Adrián (gráfico con banda), Diego (cobertura por modelo)
 │   ├── models_stats.py    Adrián
-│   ├── features.py        Ernesto
+│   ├── features.py        Ernesto (pipeline sin fugas: FeaturePipeline, make_fold_dataset)
 │   ├── models_ml.py       Ernesto
 │   ├── models_dl.py       Ernesto
 │   └── probabilistic.py   Diego
@@ -214,7 +232,7 @@ proyecto-forecasting-opsd/
 ├── outputs/figures/       figuras para el informe y la presentación
 ├── reports/model_card.md  Diego
 ├── reports/presentacion/  Diego
-└── tests/                 contrato (listo) y anti-leakage (Ernesto)
+└── tests/                 test_contract.py (listo), test_features.py (anti-leakage, se activa con Ernesto)
 ```
 
 **Regla de código:** la lógica reutilizable va en `src/`; los notebooks importan de `src/` y se dedican a ejecutar, mostrar y explicar. Semilla global `SEED = 42`.
@@ -274,7 +292,19 @@ La monografía del curso (secciones 1.13 y 1.14) es un buen modelo para las secc
 
 ---
 
-## 11. Referencias
+## 11. Pendientes fuera del código
+
+| Pendiente | Responsable |
+|---|---|
+| Invitar a Adrián y Diego como colaboradores del repositorio en GitHub | Ernesto (dueño del repositorio) |
+| Compartir la página del plan con el grupo | Ernesto |
+| Supuesto de costo por MW de error para la presentación (citar fuente o declararlo como supuesto) | Diego |
+| Congelar versiones exactas al final (`pip freeze > requirements.lock.txt`) | Diego |
+| Integración continua en GitHub Actions que corra los tests (opcional, suma en reproducibilidad) | Adrián |
+
+---
+
+## 12. Referencias
 
 - Wiese, F., et al. (2019). Open Power System Data – Frictionless data for electricity system modelling. *Applied Energy, 236*, 401–409. https://doi.org/10.1016/j.apenergy.2018.11.097
 - Hyndman, R. J., & Athanasopoulos, G. (2021). *Forecasting: principles and practice* (3rd ed.). OTexts.

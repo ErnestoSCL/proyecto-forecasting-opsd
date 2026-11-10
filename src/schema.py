@@ -54,3 +54,13 @@ def validate_predictions(df):
     if (df["lower_95"] > df["lower_80"]).any() or (df["upper_80"] > df["upper_95"]).any():
         raise ValueError("Los intervalos no están anidados (80 % debe estar dentro de 95 %).")
     return True
+
+
+def save_predictions(df, model_name, out_dir=None):
+    """Valida con ``validate_predictions`` y guarda en ``outputs/predictions/<model_name>.csv``."""
+    raise NotImplementedError("Etapa 1 — Adrián (A)")
+
+
+def load_predictions(model_names=None, out_dir=None):
+    """Lee y concatena las predicciones guardadas (todas o las indicadas)."""
+    raise NotImplementedError("Etapa 1 — Adrián (A)")

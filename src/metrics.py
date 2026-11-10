@@ -27,6 +27,15 @@ def interval_width(lower, upper):
     raise NotImplementedError("Etapa 1 — Adrián (A)")
 
 
+def summarize(predictions, train_scale):
+    """Tabla por modelo y zona: MAE, MASE, cobertura 80/95 %, violaciones y ancho medio.
+
+    ``train_scale`` es el MAE del Seasonal Naive 168 en train por zona y fold (denominador
+    del MASE). Todos usan esta función para que las tablas sean comparables.
+    """
+    raise NotImplementedError("Etapa 1 — Adrián (A)")
+
+
 def pinball_loss(y, q_pred, tau):
     raise NotImplementedError("Etapa 3 — Diego (C)")
 

@@ -13,26 +13,41 @@ Corresponde a las semanas 4 a 7 del curso. Partes de lo que dejó Adrián e inte
 - [ ] Revisar la tabla de resultados estadísticos y el MAE de ENTSO-E: son las referencias a superar.
 - [ ] Usar exactamente los folds de `src/validation.py`. No crear folds propios.
 
-## 1. Features sin fugas (`src/features.py`)
+## 1. Pipeline de features sin fugas (`src/features.py`)
+
+Este es el entregable 2 del enunciado. Todos los modelos de ML y DL (los tuyos y el cuantílico de Diego) obtienen sus datos solo a través de `make_fold_dataset()`.
+
+**Pasos sin estado** (se calculan sobre toda la serie porque solo miran hacia atrás):
 
 - [ ] `add_lags()`: lags de 24, 48 y 168 h con `shift()`. Ningún lag menor a 24 h, porque el pronóstico se emite un día antes.
 - [ ] `add_rolling()`: media, desviación, mínimo y máximo sobre 24 y 168 h, calculados con `shift(24)` antes de `rolling`. Nunca ventanas centradas.
 - [ ] `add_calendar()`: codificación cíclica con seno y coseno de hora (24), día de semana (7) y mes (12); feriados alemanes con la librería `holidays`.
 - [ ] Incluir el pronóstico ENTSO-E de la hora objetivo como feature (está disponible de antemano).
-- [ ] `build_features()`: arma la tabla completa por zona.
+- [ ] `build_features()`: aplica los pasos sin estado y arma la tabla por zona y hora.
+- [ ] Feriados: Alemania tiene feriados nacionales y regionales. Usar al menos los nacionales; si se agregan regionales, documentar qué estados se asignaron a cada zona.
+
+**Pasos con estado** (se ajustan solo con el train del fold):
+
+- [ ] `FeaturePipeline.fit()`: aprende la escala por zona y los valores de imputación solo con el train.
+- [ ] `FeaturePipeline.transform()`: devuelve `X` e `y` aplicando lo aprendido.
+- [ ] `FeaturePipeline.inverse_transform_target()`: devuelve el pronóstico a MW.
+- [ ] `make_fold_dataset(panel, fold)`: toma los límites del fold de Adrián, descarta el embargo, ajusta el pipeline con train y devuelve `X_train, y_train, X_test, y_test, pipeline`.
 
 ## 2. Tests anti-leakage (`tests/test_features.py`)
 
-- [ ] Ninguna feature de la fila `t` usa valores de `y` posteriores a `t - 24 h`.
-- [ ] Al modificar un valor futuro de `y`, las features de las filas anteriores no cambian.
-- [ ] El escalador se ajusta solo con train.
-- [ ] Ninguna columna de demanda real contemporánea ni de generación observada entra como feature.
+El archivo ya existe con cuatro pruebas que hoy se saltan porque el pipeline no está implementado. Al implementarlo deben pasar sin modificarlas:
+
+- [ ] `test_lags_are_at_least_horizon`: ningún lag menor a 24 h.
+- [ ] `test_future_change_does_not_alter_past_features`: cambiar `y` en `t0` no altera features hasta `t0 + 23 h`.
+- [ ] `test_no_contemporaneous_target_in_features`: ninguna columna `*actual*` entre las features.
+- [ ] `test_pipeline_fit_ignores_test_block`: cambiar datos posteriores al train no cambia lo aprendido por `fit`.
+- [ ] Agregar las pruebas que necesites para tus pasos propios.
 
 ## 3. Modelos de ML (`src/models_ml.py`)
 
 - [ ] LightGBM local: un modelo por zona.
 - [ ] LightGBM global: un solo modelo sobre las 4 zonas, con la zona como variable categórica y escalado por serie (por ejemplo, dividir por la media de train de cada zona).
-- [ ] Elegir hiperparámetros con un bloque de validación dentro del train, nunca con el test.
+- [ ] Elegir hiperparámetros con `inner_validation_split()` de `src/validation.py`, nunca con el test.
 - [ ] Registrar el tiempo de entrenamiento de cada modelo.
 
 ## 4. Modelos de Deep Learning (`src/models_dl.py`)
@@ -46,7 +61,7 @@ Corresponde a las semanas 4 a 7 del curso. Partes de lo que dejó Adrián e inte
 
 Todos tus modelos deben entregar `lower_80`, `upper_80`, `lower_95`, `upper_95`.
 
-- [ ] Método conformal: separar un bloque de calibración al final del train, calcular los residuos del modelo en ese bloque y usar sus cuantiles empíricos (P2.5, P10, P90, P97.5) para construir el intervalo alrededor de `y_hat`.
+- [ ] Método conformal: separar un bloque de calibración al final del train, calcular los residuos del modelo en ese bloque y pasarlos a `empirical_interval()` de `src/intervals.py` (hecho por Adrián) para construir el intervalo alrededor de `y_hat`.
 - [ ] Verificar que los intervalos están anidados (80 % dentro de 95 %) con `validate_predictions()`.
 
 ## 6. Experimentos (`notebooks/03_modelos_ml_dl.ipynb`)
@@ -63,7 +78,8 @@ Todos tus modelos deben entregar `lower_80`, `upper_80`, `lower_95`, `upper_95`.
 
 ## Entrega a Diego
 
-- [ ] Predicciones en `outputs/predictions/`: LGBM_local, LGBM_global, LSTM, NBEATS. Cada archivo pasa `validate_predictions()`.
+- [ ] `make_fold_dataset()` funcionando y `tests/test_features.py` pasando sin saltos.
+- [ ] Predicciones guardadas con `save_predictions()`: LGBM_local, LGBM_global, LSTM, NBEATS.
 - [ ] Notebook 03 ejecutado de principio a fin.
 - [ ] Tabla comparativa completa.
 - [ ] Notas breves de qué funcionó, qué no y por qué.
