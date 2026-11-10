@@ -54,7 +54,7 @@ proyecto-forecasting-opsd/
 │   ├── predictions/       # predicciones en formato común (handoff entre etapas)
 │   └── figures/
 ├── reports/               # model card y presentación ejecutiva
-├── docs/PLAN.md           # división progresiva del trabajo
+├── docs/                  # PROYECTO.md (detalle), PLAN.md (relevo), tareas/ (una lista por integrante)
 └── tests/                 # pruebas de contrato y anti-leakage
 ```
 
@@ -99,7 +99,13 @@ sha256sum data/germany_energy.csv
 
 ## Organización del equipo
 
-Trabajo en relevo progresivo: **Adrián** (A) → **Ernesto** (B) → **Diego** (C), siguiendo el orden del curso. Ver [`docs/PLAN.md`](docs/PLAN.md).
+Trabajo en relevo progresivo: **Adrián** (A) → **Ernesto** (B) → **Diego** (C), siguiendo el orden del curso. Detalle completo del proyecto en [`docs/PROYECTO.md`](docs/PROYECTO.md); resumen del relevo en [`docs/PLAN.md`](docs/PLAN.md).
+
+| Integrante | Rol | Tareas |
+|---|---|---|
+| Adrián | A · Datos y base estadística | [`docs/tareas/ADRIAN.md`](docs/tareas/ADRIAN.md) |
+| Ernesto | B · Machine Learning y Deep Learning | [`docs/tareas/ERNESTO.md`](docs/tareas/ERNESTO.md) |
+| Diego | C · Probabilístico, MLOps y comunicación | [`docs/tareas/DIEGO.md`](docs/tareas/DIEGO.md) |
 
 ## Datos y licencia
 

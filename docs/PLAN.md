@@ -1,21 +1,20 @@
 # Plan de trabajo: división progresiva
 
-El proyecto avanza en relevo, en el mismo orden progresivo del curso (de lo simple a lo complejo). Cada integrante empieza cuando el anterior entrega.
+El proyecto avanza en relevo, en el mismo orden progresivo del curso (de lo simple a lo complejo). Cada integrante empieza cuando el anterior entrega. Detalle completo en [`PROYECTO.md`](PROYECTO.md); tareas de cada uno en [`tareas/`](tareas/).
 
 | Rol | Integrante | Etapa |
 |---|---|---|
-| A | **Adrián** | Datos y base estadística (9–15 nov) |
-| B | **Ernesto** | Machine Learning y Deep Learning (16–22 nov) |
-| C | **Diego** | Probabilístico, MLOps y comunicación (23–29 nov) |
+| A | **Adrián** | Datos y base estadística |
+| B | **Ernesto** | Machine Learning y Deep Learning |
+| C | **Diego** | Probabilístico, MLOps y comunicación |
 
 ```
 Adrián (A)    ──entrega──►  Ernesto (B)   ──entrega──►  Diego (C)     ──►  Entrega final
 (semanas 1–3)               (semanas 4–7)               (semana 8)
 Datos + base estadística    ML + Deep Learning          Probabilístico + MLOps + comunicación
-9 – 15 nov                  16 – 22 nov                 23 – 29 nov                30 nov
 ```
 
-## Etapa 1 — Adrián (A) (contenido de semanas 1–3) · 9–15 nov
+## Etapa 1 — Adrián (A) (contenido de semanas 1–3)
 
 | Tarea | Archivo |
 |---|---|
@@ -27,9 +26,9 @@ Datos + base estadística    ML + Deep Learning          Probabilístico + MLOps
 | EDA: STL, estacionalidad 24/168/anual, ADF/KPSS, ACF/PACF, feriados, COVID | `notebooks/01_eda.ipynb` |
 | Seasonal Naive 24/168, ETS, ARIMA, SARIMA, SARIMAX (exógena: pronóstico ENTSO-E), todos con intervalos | `src/models_stats.py`, `notebooks/02_modelos_estadisticos.ipynb` |
 
-**Entrega a Ernesto (15 nov):** módulos funcionando, folds congelados, predicciones en `outputs/predictions/` con el formato de `src/schema.py`, tabla de resultados (la vara que Ernesto debe superar).
+**Entrega a Ernesto:** módulos funcionando, folds congelados, predicciones en `outputs/predictions/` con el formato de `src/schema.py`, tabla de resultados (la vara que Ernesto debe superar).
 
-## Etapa 2 — Ernesto (B) (contenido de semanas 4–7) · 16–22 nov
+## Etapa 2 — Ernesto (B) (contenido de semanas 4–7)
 
 | Tarea | Archivo |
 |---|---|
@@ -40,9 +39,9 @@ Datos + base estadística    ML + Deep Learning          Probabilístico + MLOps
 | LSTM y N-BEATS | `src/models_dl.py` |
 | Ablación con/sin pronóstico ENTSO-E | `notebooks/03_modelos_ml_dl.ipynb` |
 
-**Entrega a Diego (22 nov):** predicciones de todos los modelos (A + B) en formato común, tabla comparativa completa, notas de qué funcionó y qué no.
+**Entrega a Diego:** predicciones de todos los modelos (A + B) en formato común, tabla comparativa completa, notas de qué funcionó y qué no.
 
-## Etapa 3 — Diego (C) (contenido de semana 8) · 23–29 nov
+## Etapa 3 — Diego (C) (contenido de semana 8)
 
 | Tarea | Archivo |
 |---|---|
@@ -53,13 +52,13 @@ Datos + base estadística    ML + Deep Learning          Probabilístico + MLOps
 | Notebook final integrado | `notebooks/05_informe_final.ipynb` |
 | Presentación ejecutiva | `reports/presentacion/` |
 
-**30 nov:** entrega.
+**Entrega final:** 30 de noviembre (clase 8).
 
 ## Reglas del relevo
 
 1. **El formato de predicciones (`src/schema.py`) no cambia** después de la etapa 1: es lo que conecta las tres etapas.
 2. **Una entrega se acepta solo si corre:** el siguiente integrante ejecuta el código del anterior en su máquina antes de empezar.
-3. **La fecha de entrega es fija:** lo que no esté listo se registra como deuda abierta en el informe y la cadena sigue.
+3. **La cadena no se detiene:** lo que no esté listo al entregar se registra como deuda abierta en el informe y el siguiente integrante continúa.
 4. **Folds y métricas los define Adrián y no se modifican** sin avisar a todo el grupo.
 
 ## Correspondencia del informe final con la rúbrica

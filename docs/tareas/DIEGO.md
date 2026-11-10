@@ -1,0 +1,65 @@
+# Tareas de Diego · Rol C · Probabilístico, MLOps y comunicación
+
+Corresponde a la semana 8 del curso. Partes de lo que dejaron Adrián y Ernesto: evalúas los intervalos de todos los modelos, cierras el informe y comunicas el resultado. Contexto completo en [`../PROYECTO.md`](../PROYECTO.md).
+
+**Rama de trabajo:** `etapa-c-diego`
+**Material de apoyo:** monografía, capítulo 1 (secciones 1.2, 1.13 y 1.14), capítulo 9 (probabilístico y MLOps) y capítulo 10 (síntesis); notebook 08 del curso.
+
+---
+
+## 0. Recibir la entrega de Ernesto
+
+- [ ] Actualizar `main` y ejecutar los notebooks 01, 02 y 03 en tu máquina.
+- [ ] Confirmar que todas las predicciones de `outputs/predictions/` pasan `validate_predictions()`.
+
+## 1. LightGBM cuantílico (`src/probabilistic.py`)
+
+- [ ] `lgbm_quantile()`: un LightGBM con `objective="quantile"` por cada cuantil (P2.5, P10, P50, P90, P97.5), usando las features de Ernesto y los folds de Adrián.
+- [ ] Corregir cruces de cuantiles (ordenar los cuantiles por fila si alguno queda invertido).
+- [ ] Guardar en `outputs/predictions/LGBM_quantile.csv` con `y_hat = P50`, intervalo 80 % = P10–P90 e intervalo 95 % = P2.5–P97.5.
+
+## 2. Métricas probabilísticas (`src/metrics.py`)
+
+- [ ] `pinball_loss(y, q, tau)`: `max(tau * (y - q), (tau - 1) * (y - q))`, promediado.
+- [ ] `crps_approx()`: promedio del pinball loss sobre los cuantiles disponibles.
+- [ ] `kupiec_test(n_violations, n_obs, alpha)`: test POF de Kupiec. Con `p = alpha` y `p̂ = x / n`, el estadístico `LR = -2 ln[(1-p)^(n-x) p^x] + 2 ln[(1-p̂)^(n-x) p̂^x]` sigue una chi-cuadrado con 1 grado de libertad. Devolver estadístico y p-valor.
+
+## 3. Evaluación de intervalos (`notebooks/04_probabilistico_mlops.ipynb`)
+
+- [ ] `evaluate_intervals()`: tabla por modelo y zona con cobertura 80 % y 95 %, violaciones total, superior e inferior, ancho medio, pinball, CRPS y p-valor de Kupiec.
+- [ ] Gráfico de cobertura empírica contra nominal para todos los modelos (`plot_coverage_by_model()`).
+- [ ] Gráfico estándar con banda y violaciones en rojo para el mejor modelo, en las 4 zonas.
+- [ ] Discutir el balance entre calibración y ancho: un intervalo con 100 % de cobertura pero muy ancho no sirve.
+- [ ] Revisar en qué horas y días se concentran las violaciones superiores (picos, feriados).
+
+## 4. Robustez y drift
+
+- [ ] Resultados por zona y por fold: ¿el ranking de modelos se mantiene?
+- [ ] `drift_report()`: error y cobertura en 2019 frente a marzo-septiembre de 2020.
+- [ ] Explicar el efecto del COVID: cuánto se degrada cada modelo y si los intervalos dejan de cubrir.
+
+## 5. Monitoreo y model card (`reports/model_card.md`)
+
+- [ ] Completar todas las secciones de la plantilla con los resultados finales.
+- [ ] Plan de monitoreo con umbrales y acciones concretas. Ejemplos de la monografía: cobertura P10–P90 fuera de 0.75–0.85 implica recalibrar; drift de MAE mayor al 25 % implica investigar o reentrenar.
+- [ ] Política de reentrenamiento (ventana deslizante o expansiva) justificada con lo observado en 2020.
+
+## 6. Informe final (`notebooks/05_informe_final.ipynb`)
+
+- [ ] Integrar las secciones de Adrián y Ernesto.
+- [ ] Redactar las secciones 1 (problema y audiencia), 2 (posicionamiento), 3 (marco teórico y extensión respecto a la clase), 8 (robustez), 9 (madurez de la evidencia y deudas abiertas), 10 (ética, integridad y riesgos, incluido el uso de IA) y 11 (conclusiones y contribución).
+- [ ] Revisar que cada dimensión de la rúbrica (tabla de la sección 9 de `PROYECTO.md`) tenga su sección.
+- [ ] Ejecutar el notebook final de principio a fin.
+
+## 7. Presentación ejecutiva (`reports/presentacion/`)
+
+- [ ] De 10 a 12 diapositivas: problema, datos, método, resultados, intervalos, drift, recomendación.
+- [ ] Traducir el error a negocio. Ejemplos: qué significa el MAE en MW frente a la demanda media de la zona; cuántas horas al año la demanda supera el P97.5 (riesgo de déficit); cuánto más angosto es el intervalo del mejor modelo frente al naive.
+- [ ] Una diapositiva con la recomendación: qué modelo adoptar y por qué, comparado contra ENTSO-E.
+
+## Cierre del proyecto
+
+- [ ] Pedir a Adrián y Ernesto que clonen el repositorio desde cero y ejecuten todo para confirmar la reproducibilidad.
+- [ ] README final con el orden de ejecución y los resultados principales.
+- [ ] Rama `etapa-c-diego` integrada a `main` y tests pasando.
+- [ ] Entrega el 30 de noviembre.
