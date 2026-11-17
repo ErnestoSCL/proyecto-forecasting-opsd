@@ -97,8 +97,18 @@ def inner_validation_split(train_index, val_days=28):
     """Separa los últimos ``val_days`` días del train para elegir hiperparámetros.
 
     El test del fold nunca se usa para elegir hiperparámetros.
+
+    Devuelve ``(fit_index, val_index)``:
+
+    * ``fit_index``: horas para ajustar cada candidato (todo el train menos los últimos días).
+    * ``val_index``: los últimos ``val_days`` días del train, para comparar candidatos.
+
+    Una vez elegido el candidato, se reajusta con el train completo y recién ahí se evalúa
+    en el test, una sola vez.
     """
-    raise NotImplementedError("Etapa 1 — Adrián (A)")
+    train_index = pd.DatetimeIndex(train_index).sort_values()
+    cut = train_index.max() - pd.Timedelta(days=val_days)
+    return train_index[train_index <= cut], train_index[train_index > cut]
 
 
 def save_folds(folds, path):

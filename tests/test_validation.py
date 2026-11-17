@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT))
 from src.validation import (  # noqa: E402
     EMBARGO,
     forecast_origins,
+    inner_validation_split,
     project_folds,
     split_panel,
     walk_forward_folds,
@@ -98,3 +99,27 @@ def test_split_panel_drops_embargo(folds):
     assert len(embargo) == EMBARGO
     assert not embargo["ds"].isin(train["ds"]).any()
     assert not embargo["ds"].isin(test["ds"]).any()
+
+
+# --------------------------------------------------------------------------- validación interna
+def test_inner_validation_is_last_28_days_of_train(folds):
+    jan = folds[0]
+    train_idx = INDEX[INDEX <= jan["train_end"]]
+    fit_idx, val_idx = inner_validation_split(train_idx)
+    assert len(val_idx) == 28 * 24                    # 28 días exactos
+    assert val_idx.max() == jan["train_end"]          # termina donde termina el train
+    assert fit_idx.max() < val_idx.min()              # ajuste antes de validación
+    assert len(fit_idx) + len(val_idx) == len(train_idx)  # no se pierde ni se repite ninguna hora
+
+
+def test_inner_validation_never_touches_test(folds):
+    for f in folds:
+        train_idx = INDEX[INDEX <= f["train_end"]]
+        _, val_idx = inner_validation_split(train_idx)
+        assert val_idx.max() < f["test_start"]
+
+
+def test_inner_validation_days_are_configurable():
+    idx = pd.date_range("2019-01-01", periods=24 * 60, freq="h", tz="UTC")
+    _, val_idx = inner_validation_split(idx, val_days=7)
+    assert len(val_idx) == 7 * 24
