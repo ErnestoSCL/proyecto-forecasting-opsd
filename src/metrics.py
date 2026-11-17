@@ -90,13 +90,86 @@ def interval_width(lower, upper):
     return float(np.mean(upper - lower))
 
 
-def summarize(predictions, train_scale):
+def train_scale_table(panel, folds, m=168):
+    """Denominador del MASE por zona y fold: ``seasonal_naive_scale`` sobre el train del fold.
+
+    Devuelve un DataFrame ``zone, fold, scale``. Es el ``train_scale`` que recibe ``summarize``.
+    """
+    import pandas as pd
+
+    rows = []
+    for fold in folds:
+        in_train = (panel["ds"] >= fold["train_start"]) & (panel["ds"] <= fold["train_end"])
+        for zone, g in panel[in_train].groupby("zone", sort=False):
+            rows.append({"zone": zone, "fold": fold["fold"],
+                         "scale": seasonal_naive_scale(g.sort_values("ds")["y"], m)})
+    return pd.DataFrame(rows)
+
+
+def _interval_summary(g):
+    """Métricas de una tabla de predicciones ya filtrada (un modelo, una zona, un segmento)."""
+    row = {"n": len(g), "mae": mae(g["y"], g["y_hat"])}
+    if "scale" in g:
+        row["mase"] = float(np.mean(np.abs(g["y"] - g["y_hat"]) / g["scale"]))
+    for lv in ("80", "95"):
+        lo, up = g[f"lower_{lv}"], g[f"upper_{lv}"]
+        v = violations(g["y"], lo, up)
+        row[f"coverage_{lv}"] = coverage(g["y"], lo, up)
+        row[f"viol_upper_{lv}"] = v["upper"]
+        row[f"viol_lower_{lv}"] = v["lower"]
+        row[f"width_{lv}"] = interval_width(lo, up)
+    return row
+
+
+def summarize(predictions, train_scale, by=("model", "zone")):
     """Tabla por modelo y zona: MAE, MASE, cobertura 80/95 %, violaciones y ancho medio.
 
     ``train_scale`` es el MAE del Seasonal Naive 168 en train por zona y fold (denominador
     del MASE). Todos usan esta función para que las tablas sean comparables.
+
+    * ``train_scale``: DataFrame ``zone, fold, scale`` (ver ``train_scale_table``).
+    * ``by``: columnas de agrupación; por defecto ``("model", "zone")``.
+
+    El MASE se calcula hora a hora con la escala de su propio fold y luego se promedia, de modo
+    que cada fold usa solo su train. Columnas: ``n, mae, mase, coverage_80, coverage_95,
+    viol_upper_80, viol_lower_80, viol_upper_95, viol_lower_95, width_80, width_95``.
     """
-    raise NotImplementedError("Etapa 1 — Adrián (A)")
+    import pandas as pd
+
+    by = list(by)
+    df = predictions.merge(train_scale, on=["zone", "fold"], how="left", validate="many_to_one")
+    if df["scale"].isna().any():
+        missing = df.loc[df["scale"].isna(), ["zone", "fold"]].drop_duplicates()
+        raise ValueError(f"Falta la escala del MASE para:\n{missing.to_string(index=False)}")
+    rows = [{**dict(zip(by, key if isinstance(key, tuple) else (key,))), **_interval_summary(g)}
+            for key, g in df.groupby(by, sort=True)]
+    return pd.DataFrame(rows)
+
+
+# Definiciones de los casos (decisión D3, docs/decisiones_adrian.md)
+PEAK_HOURS_LOCAL = range(8, 20)  # punta: 08:00 a 19:59 hora de Berlín
+LOCAL_TZ = "Europe/Berlin"
+
+
+def add_case_columns(predictions):
+    """Agrega las columnas de segmentación usadas por ``best_by_case``.
+
+    * ``tipo_hora``: ``punta`` (08:00–19:59 hora local) o ``valle``.
+    * ``tipo_dia``: ``feriado`` (feriado nacional alemán), ``fin_de_semana`` o ``laborable``.
+    * ``periodo``: ``2019`` o ``COVID 2020`` según el año de la hora pronosticada.
+    """
+    import holidays
+
+    df = predictions.copy()
+    local = df["ds"].dt.tz_convert(LOCAL_TZ)
+    df["tipo_hora"] = np.where(local.dt.hour.isin(PEAK_HOURS_LOCAL), "punta", "valle")
+    years = range(local.dt.year.min(), local.dt.year.max() + 1)
+    de_holidays = holidays.Germany(years=years)
+    is_holiday = local.dt.date.map(lambda d: d in de_holidays)
+    is_weekend = local.dt.dayofweek >= 5
+    df["tipo_dia"] = np.select([is_holiday, is_weekend], ["feriado", "fin_de_semana"], "laborable")
+    df["periodo"] = np.where(df["ds"].dt.year == 2020, "COVID 2020", "2019")
+    return df
 
 
 def best_by_case(predictions, train_times=None):
@@ -106,8 +179,43 @@ def best_by_case(predictions, train_times=None):
     Devuelve una tabla ``caso, segmento, mejor_modelo_mae, mejor_modelo_cobertura``
     que alimenta la sección 6 del informe final. ``train_times`` (de
     ``outputs/train_times.csv``) permite agregar el caso de recursos disponibles.
+
+    Además de los nombres incluye ``mae`` (del mejor por MAE) y ``cobertura_95`` (del mejor por
+    cobertura). El mejor por cobertura es el que más se acerca a 0.95 al nivel 95 %.
+    Las definiciones de punta, feriado y periodo están en ``add_case_columns`` (decisión D3).
     """
-    raise NotImplementedError("Etapa 1 — Adrián (A)")
+    import pandas as pd
+
+    df = add_case_columns(predictions)
+    rows = []
+    for caso, col in [("zona", "zone"), ("tipo_hora", "tipo_hora"),
+                      ("tipo_dia", "tipo_dia"), ("periodo", "periodo")]:
+        for segmento, g in df.groupby(col, sort=True):
+            stats = pd.DataFrame(
+                {model: _interval_summary(gm) for model, gm in g.groupby("model")}
+            ).T.astype(float)
+            gap = (stats["coverage_95"] - 0.95).abs()
+            best_mae, best_cov = stats["mae"].idxmin(), gap.idxmin()
+            rows.append({"caso": caso, "segmento": segmento,
+                         "mejor_modelo_mae": best_mae, "mae": stats.loc[best_mae, "mae"],
+                         "mejor_modelo_cobertura": best_cov,
+                         "cobertura_95": stats.loc[best_cov, "coverage_95"]})
+
+    if train_times is not None:
+        seconds = train_times.groupby("model")["seconds"].sum()
+        overall = pd.DataFrame(
+            {model: _interval_summary(gm) for model, gm in df.groupby("model")}
+        ).T.astype(float)
+        overall = overall.join(seconds.rename("seconds"), how="inner")
+        cheap = overall[overall["seconds"] <= overall["seconds"].median()]
+        for segmento, pool in [("bajo costo", cheap), ("sin restricción", overall)]:
+            gap = (pool["coverage_95"] - 0.95).abs()
+            best_mae, best_cov = pool["mae"].idxmin(), gap.idxmin()
+            rows.append({"caso": "recursos", "segmento": segmento,
+                         "mejor_modelo_mae": best_mae, "mae": pool.loc[best_mae, "mae"],
+                         "mejor_modelo_cobertura": best_cov,
+                         "cobertura_95": pool.loc[best_cov, "coverage_95"]})
+    return pd.DataFrame(rows)
 
 
 def pinball_loss(y, q_pred, tau):

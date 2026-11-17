@@ -49,3 +49,21 @@ Ejemplo (fold 2019-01): los parámetros se estiman con datos hasta el 2018-12-30
 **Justificación.** Reproduce la operación real de un TSO, que no recalibra su modelo cada noche pero sí conoce la demanda del día anterior. Coincide con la recomendación de `docs/tareas/ADRIAN.md` para SARIMAX (ajustar una vez por fold y actualizar con `append`/`apply`) y evita reajustar 31 veces por mes. El embargo de 24 h protege la estimación de parámetros; no restringe el estado durante el test.
 
 **Implicación para Ernesto.** Los rezagos de 24 h o más hacia atrás desde la hora objetivo cumplen esta regla automáticamente. Los escaladores y otras transformaciones con estado se ajustan solo con el train del fold.
+
+---
+
+## D3 · Definición de los casos para "mejor modelo según cada caso"
+
+**Fecha:** 2026-11-17 · **Estado:** decidida · **Se aplica en:** `metrics.best_by_case()` y sección 6 del informe final.
+
+| Caso | Segmentos | Regla |
+|---|---|---|
+| Zona | 50Hertz, Amprion, TenneT, TransnetBW, DE | Columna `zone` |
+| Tipo de hora | `punta` / `valle` | Punta: de 08:00 a 19:59 **hora de Berlín**; valle: el resto |
+| Tipo de día | `laborable` / `fin_de_semana` / `feriado` | Feriados **nacionales** de Alemania (`holidays.Germany`); si un feriado cae en fin de semana, cuenta como feriado |
+| Periodo | `2019` / `COVID 2020` | Año de la hora pronosticada (UTC) |
+| Recursos (opcional) | `bajo costo` / `sin restricción` | Bajo costo: modelos con tiempo total de entrenamiento menor o igual a la mediana (`outputs/train_times.csv`) |
+
+En cada segmento se reportan dos ganadores: el de **menor MAE** y el de cobertura al 95 % **más cercana a 0.95**.
+
+**Justificación.** La hora local refleja la actividad real (jornada laboral y alumbrado), y el horario de verano desplaza la hora UTC. Se usan solo feriados nacionales porque las zonas TSO abarcan varios estados federados con calendarios regionales distintos. Elegir por cercanía a la cobertura nominal (y no por la mayor cobertura) evita premiar bandas innecesariamente anchas.
