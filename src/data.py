@@ -109,6 +109,48 @@ def data_contract(df=None, columns=None):
     return {"summary": summary, "nulls": pd.DataFrame(rows).set_index("column")}
 
 
-def impute_causal(series, limit=24, fill_value=None):
-    """Forward-fill causal con límite; el respaldo usa solo estadísticos de train del fold."""
-    raise NotImplementedError("Etapa 1 — Adrián (A)")
+def impute_causal(series, limit=24, fill_value=None, seasonal_lag=None):
+    """Forward-fill causal con límite; el respaldo usa solo estadísticos de train del fold.
+
+    Orden de relleno:
+
+    1. ``seasonal_lag`` (opcional, desactivado por defecto): copia el valor de la misma hora
+       ``seasonal_lag`` horas antes (p. ej. 168 = misma hora de la semana anterior).
+    2. Forward-fill: repite el último valor conocido, como máximo ``limit`` horas seguidas.
+    3. ``fill_value`` para lo que quede. Debe ser un estadístico del **train del fold**
+       (p. ej. su mediana). Calcularlo con toda la serie filtra información del futuro.
+
+    Nunca usa valores posteriores al hueco. ``series`` debe estar ordenada en el tiempo y sin
+    horas faltantes en la rejilla. No modifica la serie original.
+    """
+    s = series.copy()
+    if seasonal_lag:
+        s = s.fillna(s.shift(seasonal_lag))  # shift(k) mira k posiciones hacia atrás
+    s = s.ffill(limit=limit)
+    if fill_value is not None:
+        s = s.fillna(fill_value)
+    return s
+
+
+def impute_panel(panel, train_end, columns=("y", "tso_forecast"), limit=24, seasonal_lag=None):
+    """Aplica ``impute_causal`` a cada zona con la mediana de su train (``ds <= train_end``).
+
+    Es la forma recomendada de imputar dentro de un fold: calcula el respaldo solo con el
+    pasado. Agrega ``<col>_imputed`` (True/False) para saber qué valores no son observados.
+    No modifica el panel original.
+    """
+    train_end = pd.Timestamp(train_end)
+    if train_end.tzinfo is None:
+        train_end = train_end.tz_localize("UTC")
+    out = panel.sort_values(["zone", "ds"]).copy()
+
+    for col in columns:
+        out[f"{col}_imputed"] = out[col].isna()
+        filled = []
+        for _, g in out.groupby("zone", sort=False):
+            median_train = g.loc[g["ds"] <= train_end, col].median()
+            filled.append(
+                impute_causal(g[col], limit=limit, fill_value=median_train, seasonal_lag=seasonal_lag)
+            )
+        out[col] = pd.concat(filled)
+    return out

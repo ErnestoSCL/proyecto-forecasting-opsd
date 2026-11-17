@@ -9,7 +9,16 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.data import _max_null_run, build_panel, data_contract, load_raw  # noqa: E402
+import numpy as np  # noqa: E402
+
+from src.data import (  # noqa: E402
+    _max_null_run,
+    build_panel,
+    data_contract,
+    impute_causal,
+    impute_panel,
+    load_raw,
+)
 from src.schema import ZONES  # noqa: E402
 
 
@@ -87,3 +96,60 @@ def test_contract_detects_duplicates_and_gaps():
 def test_max_null_run():
     assert _max_null_run(pd.Series([1, None, None, None, 2, None])) == 3
     assert _max_null_run(pd.Series([1, 2, 3])) == 0
+
+
+# --------------------------------------------------------------------------- impute_causal
+def _toy(values):
+    ds = pd.date_range("2019-01-01", periods=len(values), freq="h", tz="UTC")
+    return pd.DataFrame({"zone": "DE", "ds": ds, "y": values, "tso_forecast": values})
+
+
+def test_impute_is_forward_fill_not_interpolation():
+    s = pd.Series([1.0, 2.0, np.nan, np.nan, 10.0])
+    assert impute_causal(s).tolist() == [1.0, 2.0, 2.0, 2.0, 10.0]  # interpolar daría 4.67 y 7.33
+
+
+def test_impute_respects_limit():
+    s = pd.Series([5.0] + [np.nan] * 30)
+    out = impute_causal(s, limit=24)
+    assert out.iloc[1:25].eq(5.0).all()   # 24 h rellenadas
+    assert out.iloc[25:].isna().all()     # el resto sigue vacío sin fill_value
+
+
+def test_impute_is_causal():
+    """Cambiar el futuro no altera lo imputado en el pasado."""
+    base = np.arange(100, dtype=float)
+    base[40:45] = np.nan
+    a, b = _toy(base.copy()), _toy(base.copy())
+    b.loc[80:, "y"] = 1e6  # el futuro cambia
+    ia = impute_panel(a, train_end="2019-01-03 23:00")
+    ib = impute_panel(b, train_end="2019-01-03 23:00")
+    assert np.allclose(ia["y"].iloc[:80], ib["y"].iloc[:80])
+    assert ia["y_imputed"].sum() == 5
+
+
+def test_impute_panel_uses_only_train_median():
+    values = np.r_[np.full(30, 10.0), np.full(30, np.nan), np.full(40, 1000.0)]
+    df = _toy(values)
+    out = impute_panel(df, train_end=df["ds"].iloc[29], limit=24)
+    # 24 h de forward-fill con 10 y 6 h con la mediana del train (10); nunca 1000 (futuro)
+    assert (out["y"].iloc[30:60] == 10).all()
+
+
+def test_impute_seasonal_lag_keeps_daily_shape():
+    values = np.tile(np.arange(24, dtype=float), 5)
+    values[48:72] = np.nan  # falta el tercer día completo
+    out = impute_causal(pd.Series(values), seasonal_lag=24)
+    assert np.allclose(out.iloc[48:72], np.arange(24))
+
+
+def test_impute_does_not_mutate_input():
+    s = pd.Series([1.0, np.nan, 3.0])
+    impute_causal(s, fill_value=0)
+    assert s.isna().sum() == 1
+
+
+def test_impute_panel_leaves_no_nulls_in_real_data(panel):
+    out = impute_panel(panel, train_end="2018-12-30 23:00")
+    assert out[["y", "tso_forecast"]].isna().sum().sum() == 0
+    assert out["tso_forecast_imputed"].sum() == 24 * 2  # el día faltante en TransnetBW y DE
