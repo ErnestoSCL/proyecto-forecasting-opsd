@@ -70,12 +70,36 @@ python -m pytest -q
 jupyter lab
 ```
 
-Verificar la integridad del dataset:
+Resultado esperado de `pytest` mientras `src/features.py` no esté implementado: los tests de contrato pasan y los anti-leakage de `tests/test_features.py` aparecen como *skipped*.
+
+### PyTorch en CPU
+
+El proyecto no usa GPU. En Windows y macOS, `pip install -r requirements.txt` ya instala la versión de CPU. En Linux, `pip` descarga por defecto la versión con CUDA (varios GB); para evitarlo, instalar PyTorch primero desde el índice de CPU y después el resto:
+
+```bash
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+```
+
+PyTorch solo lo usan `src/models_dl.py` (LSTM y N-BEATS). Las etapas de datos y modelos estadísticos funcionan sin él.
+
+### Verificar la integridad del dataset
+
+Linux / macOS:
 
 ```bash
 sha256sum data/germany_energy.csv
-# esperado: b0aa46353d19a7c0d398f737b22ea4bf7a3041666ebfe208de3c7dc9782665ec
 ```
+
+Windows PowerShell:
+
+```powershell
+Get-FileHash data\germany_energy.csv -Algorithm SHA256
+```
+
+Esperado: `b0aa46353d19a7c0d398f737b22ea4bf7a3041666ebfe208de3c7dc9782665ec`. `tests/test_contract.py` hace esta misma verificación.
+
+**Importante en Windows:** el repositorio fija los finales de línea en `.gitattributes`. No abrir ni guardar el CSV con Excel: cambia el archivo y el hash deja de coincidir.
 
 ## Orden de ejecución
 
