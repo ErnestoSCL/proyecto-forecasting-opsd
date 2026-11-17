@@ -1,19 +1,73 @@
 """Backtesting walk-forward con embargo. Responsable: Adrián (A) (etapa 1).
 
 Los folds se congelan al final de la etapa 1 y todos los modelos usan exactamente los mismos.
+
+Esquema de un fold (timestamps UTC, límites inclusivos)::
+
+    TRAIN [train_start, train_end] | EMBARGO (24 h) | TEST [test_start, test_end]
 """
+
+import pandas as pd
 
 from .schema import HORIZON
 
 EMBARGO = 24  # horas
 
+# Periodos del proyecto (sección 5 de PROYECTO.md)
+MAIN_PERIOD = ("2019-01-01", "2019-12-31")   # 12 folds: comparación principal
+DRIFT_PERIOD = ("2020-03-01", "2020-09-30")  # 7 folds: drift por COVID-19, se reportan aparte
 
-def walk_forward_folds(index, test_start, test_end, freq="MS", horizon=HORIZON, embargo=EMBARGO):
+
+def _to_utc(ts):
+    ts = pd.Timestamp(ts)
+    return ts.tz_localize("UTC") if ts.tzinfo is None else ts.tz_convert("UTC")
+
+
+def walk_forward_folds(index, test_start, test_end, freq="MS", horizon=HORIZON, embargo=EMBARGO,
+                       period="main"):
     """Genera folds con train expansivo, embargo y bloque de test de ``horizon`` horas.
 
-    Devuelve una lista de dicts ``{fold, train_end, test_start, test_end}``.
+    Devuelve una lista de dicts ``{fold, period, train_start, train_end, test_start, test_end}``.
+
+    * ``index``: horas disponibles en los datos. Fija el inicio del train y el máximo del test.
+    * ``test_start`` / ``test_end``: fechas que deben cubrir los bloques de test.
+    * ``freq="MS"``: un fold por mes (MS = *month start*, inicio de mes).
+    * ``horizon``: el test se recorta a días completos de ``horizon`` horas.
+    * ``embargo``: horas vacías entre el último dato de train y el primero de test.
+    * ``fold``: identificador ``AAAA-MM`` del mes evaluado; ``period``: etiqueta del grupo.
     """
-    raise NotImplementedError("Etapa 1 — Adrián (A)")
+    index = pd.DatetimeIndex(index)
+    index = index.tz_localize("UTC") if index.tz is None else index.tz_convert("UTC")
+    data_start, data_end = index.min(), index.max()
+    # test_end es una fecha: se incluye el día completo, sin pasar el último dato disponible
+    last_hour = min(_to_utc(test_end) + pd.Timedelta(hours=23), data_end)
+
+    folds = []
+    for month_start in pd.date_range(_to_utc(test_start), last_hour, freq=freq):
+        next_start = month_start + pd.tseries.frequencies.to_offset(freq)
+        month_end = min(next_start - pd.Timedelta(hours=1), last_hour)
+        n_hours = int((month_end - month_start) / pd.Timedelta(hours=1)) + 1
+        n_days = n_hours // horizon  # solo días completos de pronóstico
+        if n_days == 0:
+            continue
+        folds.append(
+            {
+                "fold": month_start.strftime("%Y-%m"),
+                "period": period,
+                "train_start": data_start,
+                "train_end": month_start - pd.Timedelta(hours=embargo + 1),
+                "test_start": month_start,
+                "test_end": month_start + pd.Timedelta(hours=n_days * horizon - 1),
+            }
+        )
+    return folds
+
+
+def project_folds(index, embargo=EMBARGO):
+    """Los 19 folds del proyecto: 12 de 2019 (``main``) y 7 de mar–sep 2020 (``drift``)."""
+    main = walk_forward_folds(index, *MAIN_PERIOD, embargo=embargo, period="main")
+    drift = walk_forward_folds(index, *DRIFT_PERIOD, embargo=embargo, period="drift")
+    return main + drift
 
 
 def inner_validation_split(train_index, val_days=28):
