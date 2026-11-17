@@ -28,7 +28,7 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 - [x] Folds adicionales de drift: marzo a septiembre de 2020, marcados aparte.
 - [x] Dentro de cada fold, pronósticos day-ahead: cada día a las 00:00 UTC se predicen las 24 horas siguientes.
 - [x] `inner_validation_split()`: últimos 28 días del train de cada fold para elegir hiperparámetros, sin tocar el test.
-- [ ] `save_folds()` y `load_folds()`: guardar la definición en `outputs/folds.csv` para que Ernesto y Diego usen exactamente los mismos.
+- [x] `save_folds()` y `load_folds()`: guardar la definición en `outputs/folds.csv` para que Ernesto y Diego usen exactamente los mismos.
 
 ## 4. Métricas y gráficos (`src/metrics.py`, `src/plots.py`)
 
