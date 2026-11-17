@@ -11,9 +11,12 @@ sys.path.insert(0, str(ROOT))
 
 from src.validation import (  # noqa: E402
     EMBARGO,
+    FOLDS_PATH,
     forecast_origins,
     inner_validation_split,
+    load_folds,
     project_folds,
+    save_folds,
     split_panel,
     walk_forward_folds,
 )
@@ -123,3 +126,20 @@ def test_inner_validation_days_are_configurable():
     idx = pd.date_range("2019-01-01", periods=24 * 60, freq="h", tz="UTC")
     _, val_idx = inner_validation_split(idx, val_days=7)
     assert len(val_idx) == 7 * 24
+
+
+# --------------------------------------------------------------------------- guardar y leer
+def test_save_and_load_roundtrip(tmp_path, folds):
+    """Lo que se guarda es exactamente lo que se lee (fechas, zona horaria y tipos)."""
+    path = save_folds(folds, tmp_path / "folds.csv")
+    assert load_folds(path) == folds
+
+
+def test_frozen_folds_file_matches_definition(folds):
+    """outputs/folds.csv congelado debe coincidir con la definición del código.
+
+    Si alguien cambia los folds sin avisar al grupo, este test falla (regla 4 del relevo).
+    """
+    if not FOLDS_PATH.exists():
+        pytest.skip("outputs/folds.csv aún no generado")
+    assert load_folds() == folds

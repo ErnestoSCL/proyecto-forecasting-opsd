@@ -7,11 +7,15 @@ Esquema de un fold (timestamps UTC, límites inclusivos)::
     TRAIN [train_start, train_end] | EMBARGO (24 h) | TEST [test_start, test_end]
 """
 
+from pathlib import Path
+
 import pandas as pd
 
 from .schema import HORIZON
 
 EMBARGO = 24  # horas
+FOLDS_PATH = Path(__file__).resolve().parents[1] / "outputs" / "folds.csv"
+FOLD_COLUMNS = ["fold", "period", "train_start", "train_end", "test_start", "test_end"]
 
 # Periodos del proyecto (sección 5 de PROYECTO.md)
 MAIN_PERIOD = ("2019-01-01", "2019-12-31")   # 12 folds: comparación principal
@@ -111,10 +115,24 @@ def inner_validation_split(train_index, val_days=28):
     return train_index[train_index <= cut], train_index[train_index > cut]
 
 
-def save_folds(folds, path):
-    """Guarda la definición de folds (``outputs/folds.csv``) para que todos usen los mismos."""
-    raise NotImplementedError("Etapa 1 — Adrián (A)")
+def save_folds(folds, path=FOLDS_PATH):
+    """Guarda la definición de folds (``outputs/folds.csv``) para que todos usen los mismos.
+
+    Las fechas se escriben en UTC con formato ISO (``2019-01-01T00:00:00Z``).
+    Devuelve la ruta del archivo.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(folds)[FOLD_COLUMNS].to_csv(path, index=False, date_format="%Y-%m-%dT%H:%M:%SZ")
+    return path
 
 
-def load_folds(path):
-    raise NotImplementedError("Etapa 1 — Adrián (A)")
+def load_folds(path=FOLDS_PATH):
+    """Lee ``outputs/folds.csv`` y devuelve la lista de folds con fechas UTC.
+
+    Es la forma en que Ernesto y Diego obtienen los folds: leerlos, no recalcularlos.
+    """
+    df = pd.read_csv(path, dtype={"fold": str})
+    for col in ["train_start", "train_end", "test_start", "test_end"]:
+        df[col] = pd.to_datetime(df[col], utc=True)
+    return df.to_dict("records")
