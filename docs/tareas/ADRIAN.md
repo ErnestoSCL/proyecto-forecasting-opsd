@@ -36,8 +36,8 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 - [x] `coverage()`: proporción de observaciones con `lower <= y <= upper`.
 - [x] `violations()`: tasa total, superior (`y > upper`) e inferior (`y < lower`).
 - [x] `interval_width()`.
-- [ ] `summarize()`: tabla por modelo y zona con MAE, MASE, cobertura, violaciones y ancho. Todos la usan para que las tablas sean comparables.
-- [ ] `best_by_case()`: mejor modelo por zona, tipo de hora (punta/valle), tipo de día (laborable/fin de semana/feriado) y periodo (2019/COVID 2020). Alimenta la sección 6 del informe final.
+- [x] `summarize()`: tabla por modelo y zona con MAE, MASE, cobertura, violaciones y ancho. Todos la usan para que las tablas sean comparables.
+- [x] `best_by_case()`: mejor modelo por zona, tipo de hora (punta/valle), tipo de día (laborable/fin de semana/feriado) y periodo (2019/COVID 2020). Alimenta la sección 6 del informe final.
 - [ ] `plot_forecast_with_interval()`: serie real, pronóstico, banda sombreada y violaciones marcadas en rojo. Este es el gráfico estándar del proyecto.
 
 ## 4b. Intervalos y guardado de predicciones (`src/intervals.py`, `src/schema.py`)
