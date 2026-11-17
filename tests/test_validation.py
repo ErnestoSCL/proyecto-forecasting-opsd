@@ -9,7 +9,13 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.validation import EMBARGO, project_folds, walk_forward_folds  # noqa: E402
+from src.validation import (  # noqa: E402
+    EMBARGO,
+    forecast_origins,
+    project_folds,
+    split_panel,
+    walk_forward_folds,
+)
 
 # Mismas horas que el panel del proyecto (build_panel)
 INDEX = pd.date_range("2015-01-01", "2020-09-30 23:00", freq="h", tz="UTC")
@@ -59,3 +65,36 @@ def test_test_never_exceeds_available_data():
     fs = walk_forward_folds(short, "2019-01-01", "2019-12-31")
     assert fs[-1]["fold"] == "2019-03"
     assert fs[-1]["test_end"] == pd.Timestamp("2019-03-15 23:00", tz="UTC")
+
+
+# --------------------------------------------------------------------------- day-ahead
+def test_forecast_origins_are_daily_at_midnight(folds):
+    jan = folds[0]
+    origins = forecast_origins(jan)
+    assert len(origins) == 31                       # una emisión por día de enero
+    assert (origins.hour == 0).all()                # siempre a las 00:00 UTC
+    assert origins[0] == jan["test_start"]
+    assert origins[-1] + pd.Timedelta(hours=23) == jan["test_end"]  # la última cubre hasta 23:00
+
+
+def test_origins_cover_every_test_hour_exactly_once(folds):
+    for f in folds:
+        origins = forecast_origins(f)
+        targets = pd.DatetimeIndex(
+            [o + pd.Timedelta(hours=h) for o in origins for h in range(24)]
+        )
+        expected = pd.date_range(f["test_start"], f["test_end"], freq="h")
+        assert targets.equals(expected)
+
+
+def test_split_panel_drops_embargo(folds):
+    jan = folds[0]
+    panel = pd.DataFrame({"zone": "DE", "ds": INDEX, "y": 1.0})
+    train, test = split_panel(panel, jan)
+    assert train["ds"].max() == jan["train_end"]
+    assert test["ds"].min() == jan["test_start"]
+    assert len(test) == 31 * 24
+    embargo = panel[(panel["ds"] > jan["train_end"]) & (panel["ds"] < jan["test_start"])]
+    assert len(embargo) == EMBARGO
+    assert not embargo["ds"].isin(train["ds"]).any()
+    assert not embargo["ds"].isin(test["ds"]).any()

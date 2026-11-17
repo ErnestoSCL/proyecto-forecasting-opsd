@@ -70,6 +70,29 @@ def project_folds(index, embargo=EMBARGO):
     return main + drift
 
 
+def forecast_origins(fold, horizon=HORIZON):
+    """Momentos de emisión day-ahead del fold: uno por día a las 00:00 UTC.
+
+    Cada origen ``o`` pronostica las horas ``[o, o + horizon - 1h]`` y solo puede usar datos
+    observados hasta ``o - 1h``. Regla para todos los modelos:
+
+    * Los **parámetros** se estiman una sola vez con el train del fold (``<= train_end``).
+    * Durante el test, el modelo puede **actualizar su estado** con los valores reales ya
+      observados (``< o``), sin reestimar parámetros. Así trabaja un operador día a día.
+    """
+    return pd.date_range(fold["test_start"], fold["test_end"], freq=f"{horizon}h")
+
+
+def split_panel(panel, fold):
+    """Corta un panel long (``zone, ds, ...``) en ``(train, test)`` según el fold.
+
+    Las horas del embargo no quedan en ninguno de los dos bloques.
+    """
+    in_train = (panel["ds"] >= fold["train_start"]) & (panel["ds"] <= fold["train_end"])
+    in_test = (panel["ds"] >= fold["test_start"]) & (panel["ds"] <= fold["test_end"])
+    return panel[in_train], panel[in_test]
+
+
 def inner_validation_split(train_index, val_days=28):
     """Separa los últimos ``val_days`` días del train para elegir hiperparámetros.
 
