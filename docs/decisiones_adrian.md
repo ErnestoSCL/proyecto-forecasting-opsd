@@ -28,3 +28,24 @@ En código: `impute_panel(panel, train_end, seasonal_lag=168)`.
 **Justificación.** Las dos opciones son causales (solo miran al pasado) y tienen el mismo costo. El forward-fill convierte un día completo en una línea plana con un error 6 veces mayor, lo que distorsiona la relación que SARIMAX aprende entre el pronóstico del operador y la demanda. El curso no enfrentó este caso: su ventana de laboratorio empieza el 2018-10-02, después del hueco.
 
 **Para la demanda real (`y`)** se mantiene la receta del curso (forward-fill de 24 h y mediana del train). Desde 2015-01-01 la serie no tiene nulos, así que la regla solo actúa como protección.
+
+---
+
+## D2 · Qué información usa un modelo durante el test (protocolo day-ahead)
+
+**Fecha:** 2026-11-17 · **Estado:** decidida · **Se aplica en:** todos los modelos del proyecto (Adrián, Ernesto y Diego).
+
+**Contexto.** Cada fold evalúa un mes completo, pero el pronóstico es day-ahead: cada día a las 00:00 UTC se emiten las 24 horas siguientes (`forecast_origins()` en `src/validation.py`). Hay que fijar qué sabe el modelo en cada emisión.
+
+**Decisión.**
+
+| Qué | Con qué datos | Cuándo |
+|---|---|---|
+| Estimar parámetros (coeficientes, hiperparámetros, escaladores) | Solo el train del fold (`ds <= train_end`) | Una vez por fold |
+| Actualizar el estado del modelo o construir rezagos | Valores reales observados antes del origen (`ds < origen`) | En cada emisión diaria, sin reestimar parámetros |
+
+Ejemplo (fold 2019-01): los parámetros se estiman con datos hasta el 2018-12-30 23:00; la emisión del 15 de enero a las 00:00 puede usar la demanda real hasta el 14 de enero a las 23:00.
+
+**Justificación.** Reproduce la operación real de un TSO, que no recalibra su modelo cada noche pero sí conoce la demanda del día anterior. Coincide con la recomendación de `docs/tareas/ADRIAN.md` para SARIMAX (ajustar una vez por fold y actualizar con `append`/`apply`) y evita reajustar 31 veces por mes. El embargo de 24 h protege la estimación de parámetros; no restringe el estado durante el test.
+
+**Implicación para Ernesto.** Los rezagos de 24 h o más hacia atrás desde la hora objetivo cumplen esta regla automáticamente. Los escaladores y otras transformaciones con estado se ajustan solo con el train del fold.

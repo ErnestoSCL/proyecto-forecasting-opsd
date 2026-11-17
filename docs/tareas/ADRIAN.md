@@ -26,7 +26,7 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 
 - [x] `walk_forward_folds()`: 12 folds mensuales en 2019 con train expansivo y embargo de 24 h.
 - [x] Folds adicionales de drift: marzo a septiembre de 2020, marcados aparte.
-- [ ] Dentro de cada fold, pronósticos day-ahead: cada día a las 00:00 UTC se predicen las 24 horas siguientes.
+- [x] Dentro de cada fold, pronósticos day-ahead: cada día a las 00:00 UTC se predicen las 24 horas siguientes.
 - [ ] `inner_validation_split()`: últimos 28 días del train de cada fold para elegir hiperparámetros, sin tocar el test.
 - [ ] `save_folds()` y `load_folds()`: guardar la definición en `outputs/folds.csv` para que Ernesto y Diego usen exactamente los mismos.
 
