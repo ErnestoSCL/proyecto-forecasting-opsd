@@ -42,7 +42,7 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 
 ## 4b. Intervalos y guardado de predicciones (`src/intervals.py`, `src/schema.py`)
 
-- [ ] `residual_quantiles()` y `empirical_interval()`: intervalo al 80 % y 95 % a partir de cuantiles empíricos de residuos. Lo usas para Seasonal Naive y ENTSO-E, y Ernesto lo reutiliza como intervalo conformal.
+- [x] `residual_quantiles()` y `empirical_interval()`: intervalo al 80 % y 95 % a partir de cuantiles empíricos de residuos. Lo usas para Seasonal Naive y ENTSO-E, y Ernesto lo reutiliza como intervalo conformal.
 - [ ] `save_predictions()`: valida con `validate_predictions()` y guarda en `outputs/predictions/<modelo>.csv`.
 - [ ] `load_predictions()`: lee y concatena las predicciones guardadas.
 
