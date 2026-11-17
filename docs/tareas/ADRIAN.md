@@ -9,17 +9,17 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 
 ## 1. Entorno y repositorio
 
-- [ ] Clonar el repositorio, crear `.venv` e instalar `requirements.txt`.
-- [ ] Verificar que `python -m pytest -q` pasa.
-- [ ] Completar en el README cualquier paso de instalación que falte (por ejemplo, PyTorch en CPU).
+- [x] Clonar el repositorio, crear `.venv` e instalar `requirements.txt`.
+- [x] Verificar que `python -m pytest -q` pasa.
+- [x] Completar en el README cualquier paso de instalación que falte (por ejemplo, PyTorch en CPU).
 - [ ] Opcional: workflow de GitHub Actions que instale dependencias y corra `pytest` en cada push.
 
 ## 2. Carga y contrato de datos (`src/data.py`)
 
-- [ ] `load_raw()`: leer el CSV con `ds_utc` como índice horario UTC.
-- [ ] `build_panel()`: formato long `zone, ds, y, tso_forecast` para las 5 zonas de `schema.ZONES`.
-- [ ] `data_contract()`: filas, rango temporal, nulos por columna, duplicados y huecos de la rejilla horaria.
-- [ ] `impute_causal()`: forward-fill con límite de 24 h y respaldo con la mediana del train del fold. Nunca interpolación bilateral.
+- [x] `load_raw()`: leer el CSV con `ds_utc` como índice horario UTC.
+- [x] `build_panel()`: formato long `zone, ds, y, tso_forecast` para las 5 zonas de `schema.ZONES`.
+- [x] `data_contract()`: filas, rango temporal, nulos por columna, duplicados y huecos de la rejilla horaria.
+- [x] `impute_causal()`: forward-fill con límite de 24 h y respaldo con la mediana del train del fold. Nunca interpolación bilateral.
 - [ ] Construir la matriz de disponibilidad de covariables (sección 4 de `PROYECTO.md`) como tabla en el notebook 01.
 
 ## 3. Validación (`src/validation.py`)
