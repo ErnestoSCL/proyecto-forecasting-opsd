@@ -32,7 +32,7 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 
 ## 4. Métricas y gráficos (`src/metrics.py`, `src/plots.py`)
 
-- [ ] `mae()`, `mase()` (escala: Seasonal Naive 168 calculado en el train del fold).
+- [x] `mae()`, `mase()` (escala: Seasonal Naive 168 calculado en el train del fold).
 - [ ] `coverage()`: proporción de observaciones con `lower <= y <= upper`.
 - [ ] `violations()`: tasa total, superior (`y > upper`) e inferior (`y < lower`).
 - [ ] `interval_width()`.
