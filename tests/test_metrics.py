@@ -9,7 +9,14 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.metrics import mae, mase, seasonal_naive_scale  # noqa: E402
+from src.metrics import (  # noqa: E402
+    coverage,
+    interval_width,
+    mae,
+    mase,
+    seasonal_naive_scale,
+    violations,
+)
 
 
 # --------------------------------------------------------------------------- mae
@@ -56,3 +63,57 @@ def test_mase_below_one_means_better_than_naive():
 def test_mase_needs_enough_train():
     with pytest.raises(ValueError):
         seasonal_naive_scale(np.arange(100), m=168)
+
+
+# --------------------------------------------------------------------------- intervalos
+# 10 horas con banda [90, 110]: 7 dentro, 2 por encima, 1 por debajo
+Y = np.array([100, 95, 105, 90, 110, 101, 99, 120, 130, 80], dtype=float)
+LOWER = np.full(10, 90.0)
+UPPER = np.full(10, 110.0)
+
+
+def test_coverage_hand_example():
+    assert coverage(Y, LOWER, UPPER) == pytest.approx(0.7)
+
+
+def test_coverage_includes_the_limits():
+    """Caer justo en el borde (90 o 110) cuenta como cobertura."""
+    assert coverage([90, 110], [90, 90], [110, 110]) == 1.0
+
+
+def test_violations_hand_example():
+    v = violations(Y, LOWER, UPPER)
+    assert v["upper"] == pytest.approx(0.2)   # 120 y 130
+    assert v["lower"] == pytest.approx(0.1)   # 80
+    assert v["total"] == pytest.approx(0.3)
+
+
+def test_violations_plus_coverage_equal_one():
+    rng = np.random.default_rng(42)
+    y = rng.normal(0, 1, 1000)
+    lo, up = np.full(1000, -1.0), np.full(1000, 1.5)
+    assert coverage(y, lo, up) + violations(y, lo, up)["total"] == pytest.approx(1.0)
+
+
+def test_nominal_95_interval_on_normal_data_covers_about_95():
+    """Con datos normales y el intervalo teórico ±1.96σ, la cobertura empírica ronda 0.95."""
+    rng = np.random.default_rng(42)
+    y = rng.normal(0, 1, 100_000)
+    lo, up = np.full_like(y, -1.96), np.full_like(y, 1.96)
+    assert coverage(y, lo, up) == pytest.approx(0.95, abs=0.005)
+    v = violations(y, lo, up)
+    assert v["upper"] == pytest.approx(0.025, abs=0.003)
+    assert v["lower"] == pytest.approx(0.025, abs=0.003)
+
+
+def test_interval_width():
+    assert interval_width([90, 80], [110, 130]) == pytest.approx(35)  # (20 + 50) / 2
+
+
+def test_interval_metrics_reject_inverted_or_nan():
+    with pytest.raises(ValueError):
+        coverage([100], [110], [90])
+    with pytest.raises(ValueError):
+        interval_width([110], [90])
+    with pytest.raises(ValueError):
+        violations([np.nan], [90], [110])

@@ -41,18 +41,53 @@ def mase(y, y_hat, y_train, m=168):
     return mae(y, y_hat) / seasonal_naive_scale(y_train, m)
 
 
+def _interval_arrays(y, lower, upper):
+    """Valida y convierte; rechaza intervalos invertidos (lower > upper) y NaN."""
+    y, lower, upper = _as_float_array(y), _as_float_array(lower), _as_float_array(upper)
+    if not (y.shape == lower.shape == upper.shape):
+        raise ValueError("y, lower y upper deben tener el mismo largo.")
+    if np.isnan(y).any() or np.isnan(lower).any() or np.isnan(upper).any():
+        raise ValueError("Hay NaN en y o en el intervalo; la cobertura no sería confiable.")
+    if (lower > upper).any():
+        raise ValueError("Hay intervalos invertidos (lower > upper).")
+    return y, lower, upper
+
+
 def coverage(y, lower, upper):
-    """Proporción de coberturas: fracción de observaciones con lower <= y <= upper."""
-    raise NotImplementedError("Etapa 1 — Adrián (A)")
+    """Proporción de coberturas: fracción de observaciones con lower <= y <= upper.
+
+    Un intervalo al 95 % bien calibrado debe dar una cobertura cercana a 0.95.
+    """
+    y, lower, upper = _interval_arrays(y, lower, upper)
+    return float(np.mean((y >= lower) & (y <= upper)))
 
 
 def violations(y, lower, upper):
-    """Devuelve tasas de violación total, superior (y > upper) e inferior (y < lower)."""
-    raise NotImplementedError("Etapa 1 — Adrián (A)")
+    """Devuelve tasas de violación total, superior (y > upper) e inferior (y < lower).
+
+    Resultado: ``{"total": ..., "upper": ..., "lower": ...}`` como proporciones (0 a 1).
+    Siempre se cumple ``total = upper + lower = 1 - coverage``.
+
+    * Violación superior: la demanda real supera lo previsto -> riesgo de déficit, reserva cara.
+    * Violación inferior: la demanda real queda por debajo -> generación pagada y no usada.
+    """
+    y, lower, upper = _interval_arrays(y, lower, upper)
+    above = float(np.mean(y > upper))
+    below = float(np.mean(y < lower))
+    return {"total": above + below, "upper": above, "lower": below}
 
 
 def interval_width(lower, upper):
-    raise NotImplementedError("Etapa 1 — Adrián (A)")
+    """Ancho medio del intervalo (``upper - lower``), en las unidades de la serie (MW).
+
+    A igual cobertura, un intervalo más angosto es más útil para decidir.
+    """
+    lower, upper = _as_float_array(lower), _as_float_array(upper)
+    if lower.shape != upper.shape:
+        raise ValueError("lower y upper deben tener el mismo largo.")
+    if (lower > upper).any():
+        raise ValueError("Hay intervalos invertidos (lower > upper).")
+    return float(np.mean(upper - lower))
 
 
 def summarize(predictions, train_scale):
