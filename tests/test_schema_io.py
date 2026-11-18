@@ -40,7 +40,8 @@ def test_save_and_load_roundtrip(tmp_path):
     assert str(back["ds"].dt.tz) == "UTC"
     assert back["fold"].iloc[0] == "2019-01"  # texto, no número
     expected = df.sort_values(["zone", "fold", "ds"]).reset_index(drop=True)
-    pd.testing.assert_frame_equal(back, expected[PREDICTION_COLUMNS], check_dtype=False)
+    pd.testing.assert_frame_equal(back, expected[PREDICTION_COLUMNS], check_dtype=False,
+                                  atol=0.005, rtol=0)  # se guarda con 2 decimales
 
 
 def test_load_all_or_selected_models(tmp_path):

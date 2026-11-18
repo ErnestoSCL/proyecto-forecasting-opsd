@@ -74,7 +74,7 @@ def save_predictions(df, model_name, out_dir=None):
     * que no haya filas repetidas por ``zone, ds, fold, model``;
     * que ``y``, ``y_hat`` y los cuatro límites no tengan NaN.
 
-    Guarda solo las columnas del contrato, en su orden. Devuelve la ruta del archivo.
+    Guarda solo las columnas del contrato, en su orden, con 2 decimales. Devuelve la ruta del archivo.
     """
     import pandas as pd
 
@@ -95,7 +95,8 @@ def save_predictions(df, model_name, out_dir=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{model_name}.csv"
     out = df[PREDICTION_COLUMNS].sort_values(["zone", "fold", "ds"])
-    out.to_csv(path, index=False, date_format="%Y-%m-%dT%H:%M:%SZ")
+    # 2 decimales (centésimas de MW) bastan y reducen el tamaño del archivo a menos de la mitad
+    out.to_csv(path, index=False, date_format="%Y-%m-%dT%H:%M:%SZ", float_format="%.2f")
     return path
 
 

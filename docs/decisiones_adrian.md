@@ -67,3 +67,25 @@ Ejemplo (fold 2019-01): los parámetros se estiman con datos hasta el 2018-12-30
 En cada segmento se reportan dos ganadores: el de **menor MAE** y el de cobertura al 95 % **más cercana a 0.95**.
 
 **Justificación.** La hora local refleja la actividad real (jornada laboral y alumbrado), y el horario de verano desplaza la hora UTC. Se usan solo feriados nacionales porque las zonas TSO abarcan varios estados federados con calendarios regionales distintos. Elegir por cercanía a la cobertura nominal (y no por la mayor cobertura) evita premiar bandas innecesariamente anchas.
+
+---
+
+## D4 · Ventana de residuos para los intervalos empíricos
+
+**Fecha:** 2026-11-18 · **Estado:** decidida · **Se aplica en:** ENTSOE y Seasonal Naive (`src/models_stats.py`, `residual_days=None`), y como referencia para el intervalo conformal de Ernesto.
+
+**Pregunta.** Para armar la banda con cuantiles empíricos de los errores, ¿se usan todos los errores del train (desde 2015) o solo los más recientes?
+
+**Método.** Solo con la validación interna, nunca con el test: en cada fold de 2019 y cada zona, la banda se arma con los errores anteriores a los últimos 28 días del train y se mide su cobertura dentro de esos 28 días (pronóstico del operador como modelo).
+
+| Ventana | Cobertura 80 % | Cobertura 95 % | Ancho 95 % (MW) | Distancia a la nominal |
+|---|---|---|---|---|
+| **Toda la historia** | **0.758** | **0.946** | 4,355 | **0.046** |
+| Últimos 180 días | 0.754 | 0.929 | 4,027 | 0.067 |
+| Últimos 90 días | 0.755 | 0.925 | 3,880 | 0.070 |
+| Últimos 365 días | 0.739 | 0.920 | 4,147 | 0.091 |
+| Últimos 28 días | 0.730 | 0.906 | 3,539 | 0.114 |
+
+**Decisión.** Usar toda la historia del train del fold.
+
+**Justificación.** Es la que más se acerca a la cobertura prometida. Las ventanas cortas producen bandas más angostas pero con menos cobertura: subestiman la variedad de errores posibles (feriados, cambios de estación) que una ventana larga sí contiene. La sospecha del sub-paso 4.3, en que la banda quedó corta en enero de 2019, se debió a ese mes en particular y no se sostiene en los 12 folds.
