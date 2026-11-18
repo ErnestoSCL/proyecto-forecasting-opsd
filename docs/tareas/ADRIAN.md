@@ -61,7 +61,7 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 
 Todos los modelos deben producir intervalos al 80 % y 95 % y guardarse con el formato de `src/schema.py`.
 
-- [ ] Benchmark ENTSO-E: guardar el pronóstico del operador como un modelo más (`model = "ENTSOE"`). Para su intervalo, usar cuantiles empíricos de su error en el train.
+- [x] Benchmark ENTSO-E: guardar el pronóstico del operador como un modelo más (`model = "ENTSOE"`). Para su intervalo, usar cuantiles empíricos de su error en el train.
 - [ ] Seasonal Naive 24 y 168, con intervalo por cuantiles empíricos de los residuos de train.
 - [ ] ETS con estacionalidad 24.
 - [ ] ARIMA: orden elegido con ACF/PACF y AIC en train, confirmado con MAE en validación.
