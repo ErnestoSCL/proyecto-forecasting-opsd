@@ -49,7 +49,7 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 ## 5. Análisis exploratorio (`notebooks/01_eda.ipynb`)
 
 - [x] Contrato de datos y matriz de disponibilidad.
-- [ ] Perfiles por hora, día de semana y mes; mapa de calor hora × día.
+- [x] Perfiles por hora, día de semana y mes; mapa de calor hora × día.
 - [ ] Descomposición STL con periodo 24 y 168.
 - [ ] ADF y KPSS sobre el nivel y sobre la diferencia diaria y semanal, con la lectura conjunta de ambos tests.
 - [ ] ACF y PACF para justificar órdenes y lags.
