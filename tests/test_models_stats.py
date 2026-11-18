@@ -21,6 +21,7 @@ from src.models_stats import (  # noqa: E402
     save_train_times,
     seasonal_naive,
     sarimax_fold,
+    sarimax_forecast,
     seasonal_naive_fold,
     state_space_day_ahead,
 )
@@ -228,3 +229,23 @@ def test_sarimax_fold_with_exog_uses_it():
     without, _ = sarimax_fold(zp, FOLD, order=(1, 0, 0), window_days=28)
     err = lambda p: (p["y"] - p["y_hat"]).abs().mean()
     assert err(with_x) < err(without)  # la exógena informativa ayuda
+
+
+def test_sarimax_forecast_with_exog_and_argument_checks():
+    s = _stationary_daily()
+    x = s + np.random.default_rng(3).normal(0, 30, len(s))   # exógena informativa
+    out = sarimax_forecast(s.iloc[:-24], 24, (1, 0, 0), (0, 0, 0, 0), x.iloc[:-24], x.iloc[-24:])
+    assert out.notna().all().all() and len(out) == 24
+    with pytest.raises(ValueError):
+        sarimax_forecast(s.iloc[:-24], 24, (1, 0, 0), (0, 0, 0, 0), exog_train=x.iloc[:-24])
+
+
+def test_sarimax_fold_imputes_missing_exog_causally():
+    """Un día sin pronóstico del operador en el train no rompe el ajuste (decisión D1)."""
+    zp = _zone_panel(bias=0.0)
+    hole = (zp["ds"] >= pd.Timestamp("2018-12-10", tz="UTC")) & (zp["ds"] < pd.Timestamp("2018-12-11", tz="UTC"))
+    zp.loc[hole, "tso_forecast"] = np.nan
+    preds, info = sarimax_fold(zp, FOLD, order=(1, 0, 0), window_days=28, model_name="SARIMAX",
+                               exog_col="tso_forecast")
+    assert validate_predictions(preds) and preds.notna().all().all()
+    assert info["beta_exog"] > 0   # la exógena entra con signo positivo (más pronóstico, más demanda)

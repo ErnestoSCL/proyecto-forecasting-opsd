@@ -154,3 +154,24 @@ En cada segmento se reportan dos ganadores: el de **menor MAE** y el de cobertur
 **Justificación.** El AIC prefería la variante más compleja, que empata en error pero tarda 12 veces más; con 95 ajustes la diferencia es de unos 6 minutos frente a más de una hora. Confirma que el AIC por sí solo no basta para elegir un orden (monografía, cap. 3).
 
 **Estacionalidad semanal.** No se incluye: un bloque estacional de periodo 168 no es viable por costo (el AR con rezago 168 ya superó los 8 minutos en un solo ajuste). Queda como límite documentado del SARIMA.
+
+---
+
+## D8 · Especificación del SARIMAX
+
+**Fecha:** 2026-11-18 · **Estado:** decidida · **Se aplica en:** `sarimax_fold(..., order=(1, 0, 1), seasonal_order=(1, 0, 0, 24), window_days=365, exog_col="tso_forecast")`, notebook 02.
+
+**Exógena.** Pronóstico day-ahead del operador (`tso_forecast`), disponible ex-ante (no es oracle). Se imputa con D1 (misma hora de la semana anterior) y se centra con su media del train, igual que la demanda; el modelo no lleva constante.
+
+**Método.** Validación interna de 28 días (folds 2019-01, 04, 07 y 10; 5 zonas; ventana de 365 días). Resultados completos en `outputs/sarimax_order_selection.csv`.
+
+| Candidato (todos con la exógena) | MAE validación (MW) | Cobertura 95 % | Segundos | Convergencia |
+|---|---|---|---|---|
+| **SARIMA (1,0,1)(1,0,0,24)** | **636** | 0.949 | 10.5 | 100 % |
+| ARIMA con rezagos 1, 2, 3, 23–26 | 638 | 0.949 | 26.2 | 95 % |
+| Regresión con errores AR(2) | 665 | 0.958 | 0.6 | 100 % |
+| *Referencia: pronóstico del operador* | *1,046* | | | |
+
+**Decisión.** SARIMA (1,0,1)(1,0,0,24) con la exógena.
+
+**Justificación.** Menor error, cobertura prácticamente nominal y convergencia total, con un costo razonable. El ARIMA con rezagos diarios empata en error pero es 2.5 veces más lento y no convergió en uno de los 20 ajustes. La regresión con errores AR(2) es la alternativa si el cómputo fuera una restricción: casi tan buena y 17 veces más rápida.

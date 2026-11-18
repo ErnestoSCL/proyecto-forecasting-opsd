@@ -279,18 +279,28 @@ def sarimax_fold(zone_panel, fold, order, seasonal_order=(0, 0, 0, 0), window_da
 
     from .validation import forecast_origins
 
+    from .data import impute_causal
+
     zone = zone_panel["zone"].iloc[0]
     df = zone_panel.set_index("ds").sort_index()
+    if exog_col is not None:
+        # Decisión D1: misma hora de la semana anterior, luego ffill 24 h y mediana del train.
+        # Todo es causal: solo usa valores anteriores a cada hueco y la mediana del train del fold.
+        median_train = df.loc[:fold["train_end"], exog_col].median()
+        df[exog_col] = impute_causal(df[exog_col], limit=24, fill_value=median_train, seasonal_lag=168)
     train = df.loc[:fold["train_end"]]
     if window_days is not None:
         train = train.iloc[-24 * window_days:]
-    exog_train = None if exog_col is None else train[[exog_col]]
+    exog_train, mx = None, 0.0
+    if exog_col is not None:
+        mx = float(train[exog_col].mean())   # se centra como la demanda (sin constante en el modelo)
+        exog_train = (train[[exog_col]] - mx).asfreq("h")
     t0 = time.perf_counter()
     res, mu = _fit_sarimax(train["y"], order, seasonal_order, exog_train)
     seconds = time.perf_counter() - t0
 
     full = df.loc[train.index[0]:fold["test_end"]]
-    exog_full = None if exog_col is None else full[[exog_col]]
+    exog_full = None if exog_col is None else (full[[exog_col]] - mx).asfreq("h")
     res_full = res.apply((full["y"] - mu).asfreq("h"), exog=exog_full)
     fc = state_space_day_ahead(res_full, forecast_origins(fold), mu)
     test = zone_panel[(zone_panel["ds"] >= fold["test_start"]) & (zone_panel["ds"] <= fold["test_end"])]
@@ -299,9 +309,31 @@ def sarimax_fold(zone_panel, fold, order, seasonal_order=(0, 0, 0, 0), window_da
         raise ValueError(f"{model_name} produjo valores faltantes en {zone} {fold['fold']} "
                          "(revisar estacionariedad o convergencia).")
     info = {"seconds": seconds, "aic": res.aic, "converged": bool(res.mle_retvals.get("converged", True))}
+    if exog_col is not None:
+        info["beta_exog"] = float(res.params.get(exog_col, np.nan))
     return make_predictions(test, fc["y_hat"], fc, zone, fold["fold"], model_name), info
 
 
 def sarimax_forecast(train, horizon, order, seasonal_order, exog_train=None, exog_future=None):
-    """SARIMAX; ``exog_future`` debe ser el pronóstico ENTSO-E (disponible ex-ante), no el observado."""
-    raise NotImplementedError("Etapa 1 — Adrián (A)")
+    """SARIMAX; ``exog_future`` debe ser el pronóstico ENTSO-E (disponible ex-ante), no el observado.
+
+    * ``train``: Serie horaria de la demanda.
+    * ``exog_train`` / ``exog_future``: Serie o DataFrame de la exógena en el train y en las
+      ``horizon`` horas a pronosticar. La exógena se centra con su media del train, igual que la
+      demanda. Devuelve ``y_hat, lower_80, upper_80, lower_95, upper_95`` indexado por fecha.
+    """
+    if (exog_train is None) != (exog_future is None):
+        raise ValueError("exog_train y exog_future van juntos: los dos o ninguno.")
+    x_tr = x_fu = None
+    if exog_train is not None:
+        x_tr, x_fu = pd.DataFrame(exog_train), pd.DataFrame(exog_future)
+        if len(x_fu) != horizon:
+            raise ValueError("exog_future debe tener exactamente `horizon` filas.")
+        mx = x_tr.mean()
+        x_tr, x_fu = x_tr - mx, x_fu - mx
+    res, mu = _fit_sarimax(train, order, seasonal_order, x_tr)
+    fc = res.get_forecast(horizon, exog=None if x_fu is None else x_fu.to_numpy())
+    ci80, ci95 = fc.conf_int(alpha=0.20) + mu, fc.conf_int(alpha=0.05) + mu
+    return pd.DataFrame({"y_hat": fc.predicted_mean + mu,
+                         "lower_80": ci80.iloc[:, 0], "upper_80": ci80.iloc[:, 1],
+                         "lower_95": ci95.iloc[:, 0], "upper_95": ci95.iloc[:, 1]})
