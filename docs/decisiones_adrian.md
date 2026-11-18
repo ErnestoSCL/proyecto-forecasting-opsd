@@ -89,3 +89,25 @@ En cada segmento se reportan dos ganadores: el de **menor MAE** y el de cobertur
 **Decisión.** Usar toda la historia del train del fold.
 
 **Justificación.** Es la que más se acerca a la cobertura prometida. Las ventanas cortas producen bandas más angostas pero con menos cobertura: subestiman la variedad de errores posibles (feriados, cambios de estación) que una ventana larga sí contiene. La sospecha del sub-paso 4.3, en que la banda quedó corta en enero de 2019, se debió a ese mes en particular y no se sostiene en los 12 folds.
+
+---
+
+## D5 · Ventana de entrenamiento del ETS
+
+**Fecha:** 2026-11-18 · **Estado:** decidida · **Se aplica en:** `ets_fold(..., window_days=365)`, notebook 02.
+
+**Método.** Validación interna de 28 días en los 12 folds de 2019 y las 5 zonas: el ETS(A,N,A) con *m* = 24 se ajusta con los últimos *W* días antes de la validación y pronostica day-ahead esos 28 días. Resultados completos en `outputs/ets_window_selection.csv`.
+
+| Ventana | MAE medio (MW) | Cobertura 95 % | Segundos por ajuste |
+|---|---|---|---|
+| **365 días** | **1,621** | 0.873 | 0.94 |
+| Todo el train | 1,624 | 0.873 | 3.50 |
+| 56 días | 1,661 | 0.908 | 0.14 |
+| 112 días | 1,691 | 0.884 | 0.26 |
+| 28 días | 1,729 | 0.905 | 0.10 |
+
+**Decisión.** 365 días.
+
+**Justificación.** Menor MAE en validación, empatado en la práctica con todo el train pero casi cuatro veces más rápido. Un año completo contiene todas las estaciones del año para estimar el patrón diario y la varianza del error.
+
+**Implementación.** Los parámetros y la varianza del error se estiman una vez por fold (D2). La serie se filtra con esos parámetros fijos y cada pronóstico diario sale del estado de la hora anterior al origen; `test_ets_day_ahead_matches_statsmodels` verifica que coincide con el pronóstico de statsmodels re-filtrando hasta cada origen.

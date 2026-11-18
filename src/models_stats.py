@@ -124,8 +124,86 @@ def seasonal_naive_fold(zone_panel, fold, season=168, residual_days=None):
     return make_predictions(test, y_hat, band, zone, fold["fold"], f"SNaive{season}")
 
 
+ETS_SPEC = dict(error="add", trend=None, seasonal="add", seasonal_periods=24)  # ETS(A,N,A) con m = 24
+Z_80, Z_95 = 1.2815515655446004, 1.959963984540054  # cuantiles normales 0.90 y 0.975
+
+
+def _ets_model(y):
+    from statsmodels.tsa.exponential_smoothing.ets import ETSModel
+
+    return ETSModel(y.asfreq("h"), **ETS_SPEC)
+
+
 def ets_forecast(train, horizon):
-    raise NotImplementedError("Etapa 1 — Adrián (A)")
+    """ETS(A,N,A) con estacionalidad 24 e intervalos nativos de statsmodels.
+
+    Ajusta sobre ``train`` (Serie horaria) y pronostica las ``horizon`` horas siguientes.
+    Devuelve ``y_hat, lower_80, upper_80, lower_95, upper_95`` indexado por fecha.
+    """
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        res = _ets_model(train).fit(disp=False)
+    pred = res.get_prediction(start=len(train), end=len(train) + horizon - 1)
+    s80, s95 = pred.summary_frame(alpha=0.20), pred.summary_frame(alpha=0.05)
+    return pd.DataFrame({"y_hat": s95["mean"], "lower_80": s80["pi_lower"], "upper_80": s80["pi_upper"],
+                         "lower_95": s95["pi_lower"], "upper_95": s95["pi_upper"]})
+
+
+def ets_day_ahead(states, origins, alpha, sigma2, horizon=24):
+    """Pronósticos day-ahead de un ETS(A,N,A) con m = 24 a partir de sus estados filtrados.
+
+    Para cada origen ``o`` usa el estado en ``o - 1h`` (calculado solo con datos anteriores a ``o``):
+    ``y_hat(o + h - 1) = nivel(o - 1h) + estacional(o + h - 1 - 24)`` y varianza
+    ``sigma2 * (1 + (h - 1) * alpha**2)`` para ``h <= 24`` (Hyndman & Athanasopoulos, FPP3 §8.7).
+    """
+    rows = []
+    h = np.arange(1, horizon + 1)
+    sd = np.sqrt(sigma2 * (1 + (h - 1) * alpha**2))
+    for o in origins:
+        targets = pd.date_range(o, periods=horizon, freq="h")
+        mean = states.loc[o - pd.Timedelta(hours=1), "level"] + \
+            states["seasonal"].reindex(targets - pd.Timedelta(hours=24)).to_numpy()
+        rows.append(pd.DataFrame({"ds": targets, "y_hat": mean,
+                                  "lower_80": mean - Z_80 * sd, "upper_80": mean + Z_80 * sd,
+                                  "lower_95": mean - Z_95 * sd, "upper_95": mean + Z_95 * sd}))
+    return pd.concat(rows, ignore_index=True)
+
+
+def ets_fold(zone_panel, fold, window_days=None):
+    """ETS(A,N,A) day-ahead sobre el test de un fold (``model = "ETS"``), según la decisión D2.
+
+    1. Estima los parámetros (y la varianza del error) una vez, con los últimos ``window_days``
+       días del train (``None`` = todo el train).
+    2. Filtra la serie con esos parámetros fijos desde el inicio de la ventana hasta el fin del
+       test. El filtro es causal: el estado en ``t`` solo depende de datos ``<= t``.
+    3. Cada día a las 00:00 pronostica las 24 h siguientes con el estado de la hora anterior.
+
+    Devuelve ``(predicciones, segundos de ajuste)``.
+    """
+    import time
+    import warnings
+
+    from .validation import forecast_origins
+
+    zone = zone_panel["zone"].iloc[0]
+    s = zone_panel.set_index("ds")["y"].sort_index()
+    train = s.loc[:fold["train_end"]]
+    if window_days is not None:
+        train = train.iloc[-24 * window_days:]
+    t0 = time.perf_counter()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        res = _ets_model(train).fit(disp=False)
+    seconds = time.perf_counter() - t0
+    full = s.loc[train.index[0]:fold["test_end"]]
+    states = _ets_model(full).smooth(res.params).states
+    alpha = dict(zip(res.param_names, np.asarray(res.params)))["smoothing_level"]
+    fc = ets_day_ahead(states, forecast_origins(fold), alpha, res.mse)
+    test = zone_panel[(zone_panel["ds"] >= fold["test_start"]) & (zone_panel["ds"] <= fold["test_end"])]
+    fc = fc.set_index("ds").reindex(test["ds"])
+    return make_predictions(test, fc["y_hat"], fc, zone, fold["fold"], "ETS"), seconds
 
 
 def arima_forecast(train, horizon, order):

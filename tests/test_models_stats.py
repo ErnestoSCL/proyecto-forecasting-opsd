@@ -12,6 +12,9 @@ sys.path.insert(0, str(ROOT))
 
 from src.models_stats import (  # noqa: E402
     entsoe_benchmark,
+    ets_day_ahead,
+    ets_fold,
+    ets_forecast,
     make_predictions,
     recent_residuals,
     save_train_times,
@@ -122,3 +125,52 @@ def test_seasonal_naive_fold_band_uses_only_train():
     b.loc[b["ds"] >= FOLD["test_start"], "y"] *= 3
     pa, pb = seasonal_naive_fold(a, FOLD), seasonal_naive_fold(b, FOLD)
     assert np.allclose(pa["upper_95"] - pa["y_hat"], pb["upper_95"] - pb["y_hat"])
+
+
+# --------------------------------------------------------------------------- ETS
+def _daily_series(days=60, seed=7):
+    idx = pd.date_range("2018-11-01", periods=24 * days, freq="h", tz="UTC")
+    rng = np.random.default_rng(seed)
+    y = 1000 + 300 * np.sin(np.arange(len(idx)) * 2 * np.pi / 24) + rng.normal(0, 20, len(idx)).cumsum() * 0.1
+    return pd.Series(y, index=idx, name="y")
+
+
+def test_ets_forecast_has_native_nested_intervals():
+    out = ets_forecast(_daily_series(), horizon=24)
+    assert len(out) == 24
+    assert (out["lower_95"] <= out["lower_80"]).all() and (out["upper_80"] <= out["upper_95"]).all()
+
+
+def test_ets_day_ahead_matches_statsmodels():
+    """El atajo con estados filtrados reproduce el pronóstico de statsmodels (media y banda)."""
+    import warnings
+
+    from statsmodels.tsa.exponential_smoothing.ets import ETSModel
+
+    s = _daily_series()
+    train = s.iloc[: 24 * 40]
+    spec = dict(error="add", trend=None, seasonal="add", seasonal_periods=24)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        res = ETSModel(train.asfreq("h"), **spec).fit(disp=False)
+    origin = s.index[24 * 50]
+    upto = s.loc[: origin - pd.Timedelta(hours=1)]
+    ref_res = ETSModel(upto.asfreq("h"), **spec).smooth(res.params)
+    ref = ref_res.get_prediction(start=len(upto), end=len(upto) + 23).summary_frame(alpha=0.05)
+    states = ETSModel(s.asfreq("h"), **spec).smooth(res.params).states
+    alpha = dict(zip(res.param_names, np.asarray(res.params)))["smoothing_level"]
+    mine = ets_day_ahead(states, [origin], alpha, ref_res.mse)
+    assert np.allclose(mine["y_hat"], ref["mean"])
+    assert np.allclose(mine["upper_95"], ref["pi_upper"])
+
+
+def test_ets_fold_is_causal_and_follows_contract():
+    zp = _zone_panel()
+    a, _ = ets_fold(zp, FOLD, window_days=28)
+    assert validate_predictions(a)
+    assert (a["model"] == "ETS").all() and len(a) == 31 * 24
+    b_panel = zp.copy()
+    b_panel.loc[b_panel["ds"] >= pd.Timestamp("2019-01-20", tz="UTC"), "y"] += 10_000
+    b, _ = ets_fold(b_panel, FOLD, window_days=28)
+    before = a["ds"] < pd.Timestamp("2019-01-20", tz="UTC")
+    assert np.allclose(a.loc[before, "y_hat"], b.loc[before, "y_hat"])  # el futuro no cambia el pasado
