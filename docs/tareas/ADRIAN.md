@@ -55,7 +55,7 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 - [x] ACF y PACF para justificar órdenes y lags.
 - [x] Efecto de feriados alemanes.
 - [x] Caída por COVID-19 en 2020 comparada con 2019.
-- [ ] Cerrar con una lista de hallazgos que orienten el modelado.
+- [x] Cerrar con una lista de hallazgos que orienten el modelado.
 
 ## 6. Modelos estadísticos (`src/models_stats.py`, `notebooks/02_modelos_estadisticos.ipynb`)
 
