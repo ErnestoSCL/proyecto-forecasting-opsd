@@ -51,7 +51,7 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 - [x] Contrato de datos y matriz de disponibilidad.
 - [x] Perfiles por hora, día de semana y mes; mapa de calor hora × día.
 - [x] Descomposición STL con periodo 24 y 168.
-- [ ] ADF y KPSS sobre el nivel y sobre la diferencia diaria y semanal, con la lectura conjunta de ambos tests.
+- [x] ADF y KPSS sobre el nivel y sobre la diferencia diaria y semanal, con la lectura conjunta de ambos tests.
 - [ ] ACF y PACF para justificar órdenes y lags.
 - [ ] Efecto de feriados alemanes.
 - [ ] Caída por COVID-19 en 2020 comparada con 2019.
