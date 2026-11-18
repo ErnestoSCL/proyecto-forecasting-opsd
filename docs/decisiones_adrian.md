@@ -133,3 +133,24 @@ En cada segmento se reportan dos ganadores: el de **menor MAE** y el de cobertur
 **Decisión.** AR con rezagos 1, 2, 3, 23, 24, 25 y 26, igual para las cinco zonas (gana en todas). Resultados completos en `outputs/arima_order_selection.csv`.
 
 **Detalles numéricos** (en `_fit_sarimax`): la serie se centra con la media del train y el filtro usa inicialización aproximadamente difusa. Sin el centrado el optimizador no convergía en los AR con rezagos diarios; con la inicialización estacionaria la varianza inicial podía salir negativa (intervalos `NaN`). Con ambos ajustes convergen el 100 % de los modelos.
+
+---
+
+## D7 · Orden del SARIMA
+
+**Fecha:** 2026-11-18 · **Estado:** decidida · **Se aplica en:** `sarimax_fold(..., order=(1, 0, 1), seasonal_order=(1, 0, 0, 24), window_days=365)`, notebook 02.
+
+**Método.** Validación interna de 28 días (folds 2019-01, 04, 07 y 10; 5 zonas; ventana de 365 días), comparando el orden del curso con tres variantes con estacionalidad diaria. Resultados completos en `outputs/sarima_order_selection.csv`.
+
+| Candidato | AIC medio | MAE validación (MW) | Cobertura 95 % | Segundos |
+|---|---|---|---|---|
+| **(1,0,1)(1,0,0,24) — curso** | 128,891 | **1,578** | 0.911 | **3.8** |
+| (2,0,1)(1,1,1,24) | **125,812** | 1,588 | 0.903 | 45.0 |
+| (2,0,0)(1,0,1,24) | 126,616 | 1,734 | 0.937 | 7.1 |
+| (2,0,0)(0,1,1,24) | 126,539 | 1,776 | 0.925 | 22.0 |
+
+**Decisión.** El orden del curso: el menor MAE en validación y el menor costo.
+
+**Justificación.** El AIC prefería la variante más compleja, que empata en error pero tarda 12 veces más; con 95 ajustes la diferencia es de unos 6 minutos frente a más de una hora. Confirma que el AIC por sí solo no basta para elegir un orden (monografía, cap. 3).
+
+**Estacionalidad semanal.** No se incluye: un bloque estacional de periodo 168 no es viable por costo (el AR con rezago 168 ya superó los 8 minutos en un solo ajuste). Queda como límite documentado del SARIMA.
