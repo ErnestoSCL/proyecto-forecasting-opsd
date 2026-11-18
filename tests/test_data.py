@@ -13,6 +13,7 @@ import numpy as np  # noqa: E402
 
 from src.data import (  # noqa: E402
     _max_null_run,
+    covariate_availability,
     build_panel,
     data_contract,
     impute_causal,
@@ -153,3 +154,28 @@ def test_impute_panel_leaves_no_nulls_in_real_data(panel):
     out = impute_panel(panel, train_end="2018-12-30 23:00")
     assert out[["y", "tso_forecast"]].isna().sum().sum() == 0
     assert out["tso_forecast_imputed"].sum() == 24 * 2  # el día faltante en TransnetBW y DE
+
+
+# --------------------------------------------------------------------------- matriz de disponibilidad
+def test_availability_matrix_covers_all_columns_once(raw):
+    """Cada columna del CSV (salvo el timestamp local) cae en exactamente un grupo."""
+    import re
+
+    from src.data import AVAILABILITY_RULES
+
+    cols = [c for c in raw.columns if c != "cet_cest_timestamp"]
+    for c in cols:
+        hits = [g for g, pat, *_ in AVAILABILITY_RULES if pat and re.search(pat, c)]
+        assert len(hits) == 1, (c, hits)
+
+
+def test_availability_matrix_evidence(raw):
+    m = covariate_availability(raw).set_index("grupo")
+    lu = m.loc["Precio day-ahead y columnas DE_LU_*"]
+    assert lu["cobertura_max_pct"] < 35
+    assert lu["desde"] >= pd.Timestamp("2018-09-30", tz="UTC")
+    cap = m.loc["Capacidad instalada y perfiles"]
+    assert cap["hasta"] < pd.Timestamp("2020-01-01", tz="UTC")
+    fc = m.loc["Pronóstico del operador (*_load_forecast_*)"]
+    assert fc["n_columnas"] == 5 and fc["se_conoce_al_pronosticar"] == "Sí"
+    assert m.loc["Demanda real contemporánea (*_load_actual_*)", "n_columnas"] == 5

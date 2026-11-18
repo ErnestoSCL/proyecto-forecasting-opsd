@@ -1,5 +1,6 @@
 """Carga y contrato de datos. Responsable: Adrián (A) (etapa 1)."""
 
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -107,6 +108,57 @@ def data_contract(df=None, columns=None):
             }
         )
     return {"summary": summary, "nulls": pd.DataFrame(rows).set_index("column")}
+
+
+# Matriz de disponibilidad (sección 4 de PROYECTO.md). Cada grupo: patrón de columnas (regex,
+# o None si la variable se deriva), si se conoce al momento de pronosticar, uso y motivo.
+AVAILABILITY_RULES = [
+    ("Calendario (hora, día, mes)", None, "Sí", "Feature",
+     "Se deriva de la fecha; se conoce siempre"),
+    ("Feriados alemanes", None, "Sí", "Feature",
+     "Calendario oficial (librería holidays)"),
+    ("Pronóstico del operador (*_load_forecast_*)", r"^DE_(?!LU_).*load_forecast", "Sí",
+     "Exógena y benchmark", "Se publica el día anterior: disponible ex-ante, no es oracle"),
+    ("Rezagos de la demanda (>= 24 h)", None, "Sí", "Feature",
+     "Valores ya observados al emitir el pronóstico"),
+    ("Demanda real contemporánea (*_load_actual_*)", r"^DE_(?!LU_).*load_actual", "No",
+     "Objetivo (prohibida como feature)", "Es lo que se pronostica"),
+    ("Generación solar y eólica observada", r"^DE_(?!LU_).*generation_actual", "No",
+     "Excluida", "Se observa después del hecho: usarla sería un escenario oracle"),
+    ("Capacidad instalada y perfiles", r"^DE_(?!LU_).*(capacity|profile)", "Solo hasta 2019",
+     "Excluida", "La serie se corta el 2019-12-30 y no cubre el drift 2020"),
+    ("Precio day-ahead y columnas DE_LU_*", r"^DE_LU_", "Solo desde oct-2018",
+     "Excluida", "Menos del 35 % de cobertura; no cubre el train desde 2015"),
+]
+
+
+def covariate_availability(df=None):
+    """Matriz de disponibilidad de covariables con su evidencia en los datos.
+
+    Una fila por grupo de variables: si se conoce al pronosticar, su uso en el proyecto, el
+    motivo, cuántas columnas del CSV caen en el grupo, su cobertura (% de horas no nulas,
+    mínimo y máximo dentro del grupo) y el rango de fechas con datos. Las variables derivadas
+    (calendario, feriados, rezagos) no tienen columnas propias.
+    """
+    df = load_raw() if df is None else df
+    rows = []
+    for group, pattern, known, use, reason in AVAILABILITY_RULES:
+        row = {"grupo": group, "se_conoce_al_pronosticar": known, "uso": use, "motivo": reason}
+        cols = [] if pattern is None else [c for c in df.columns if re.search(pattern, c)]
+        if cols:
+            cov = 100 * df[cols].notna().mean()
+            row.update(
+                n_columnas=len(cols),
+                cobertura_min_pct=round(cov.min(), 1),
+                cobertura_max_pct=round(cov.max(), 1),
+                desde=min(df[c].first_valid_index() for c in cols),
+                hasta=max(df[c].last_valid_index() for c in cols),
+            )
+        else:
+            row.update(n_columnas=0, cobertura_min_pct=None, cobertura_max_pct=None,
+                       desde=None, hasta=None)
+        rows.append(row)
+    return pd.DataFrame(rows)
 
 
 def impute_causal(series, limit=24, fill_value=None, seasonal_lag=None):
