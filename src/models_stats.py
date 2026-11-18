@@ -83,8 +83,45 @@ def entsoe_benchmark(zone_panel, fold, residual_days=None):
 
 
 def seasonal_naive(train, horizon, season=168):
-    """Seasonal naive con intervalos empíricos a partir de los residuos de train."""
-    raise NotImplementedError("Etapa 1 — Adrián (A)")
+    """Seasonal naive con intervalos empíricos a partir de los residuos de train.
+
+    * ``train``: Serie horaria (índice ``ds`` en rejilla completa) con los valores observados.
+    * ``horizon``: horas a pronosticar a partir de la hora siguiente al final de ``train``
+      (debe ser ``<= season``: solo se copian valores ya observados).
+
+    Pronóstico: ``y_hat(t) = y(t - season)``. Banda: cuantiles empíricos de los errores
+    ``y_t - y_{t-season}`` dentro de ``train`` (decisión D4: toda la historia).
+    Devuelve un DataFrame con ``y_hat, lower_80, upper_80, lower_95, upper_95`` indexado por fecha.
+    """
+    if horizon > season:
+        raise ValueError("horizon no puede superar a season: se copiarían valores aún no observados.")
+    train = train.sort_index()
+    step = pd.Timedelta(hours=1)
+    future = pd.date_range(train.index.max() + step, periods=horizon, freq="h", name="ds")
+    y_hat = train.reindex(future - pd.Timedelta(hours=season)).to_numpy()
+    resid = (train - train.shift(season)).dropna()
+    band = empirical_interval(y_hat, resid.to_numpy())
+    band.index = future
+    band.insert(0, "y_hat", y_hat)
+    return band
+
+
+def seasonal_naive_fold(zone_panel, fold, season=168, residual_days=None):
+    """Seasonal naive day-ahead sobre todo el test de un fold (``model = SNaive<season>``).
+
+    Cada día a las 00:00 UTC se pronostican las 24 h siguientes copiando el valor de ``season``
+    horas antes, que ya fue observado (decisión D2). La banda usa los errores del mismo naive en
+    el train del fold (``<= train_end``), nunca en el test.
+    """
+    zone = zone_panel["zone"].iloc[0]
+    s = zone_panel.set_index("ds")["y"].sort_index()
+    resid = recent_residuals(s - s.shift(season), fold["train_end"], residual_days)
+    test = zone_panel[(zone_panel["ds"] >= fold["test_start"]) & (zone_panel["ds"] <= fold["test_end"])]
+    y_hat = s.reindex(test["ds"] - pd.Timedelta(hours=season)).to_numpy()
+    if np.isnan(y_hat).any():
+        raise ValueError(f"Faltan valores para copiar en {zone} {fold['fold']}.")
+    band = empirical_interval(y_hat, resid.to_numpy())
+    return make_predictions(test, y_hat, band, zone, fold["fold"], f"SNaive{season}")
 
 
 def ets_forecast(train, horizon):

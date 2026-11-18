@@ -15,6 +15,8 @@ from src.models_stats import (  # noqa: E402
     make_predictions,
     recent_residuals,
     save_train_times,
+    seasonal_naive,
+    seasonal_naive_fold,
 )
 from src.schema import PREDICTION_COLUMNS, validate_predictions  # noqa: E402
 
@@ -83,3 +85,40 @@ def test_save_train_times_replaces_only_same_model(tmp_path):
     df = pd.read_csv(path)
     assert set(df["model"]) == {"A", "B"}
     assert df.loc[df["model"] == "A", "seconds"].tolist() == [9.0]
+
+
+# --------------------------------------------------------------------------- seasonal naive
+def test_seasonal_naive_copies_the_value_one_season_back():
+    idx = pd.date_range("2019-01-01", periods=24 * 14, freq="h", tz="UTC")
+    train = pd.Series(np.arange(len(idx), dtype=float), index=idx)
+    out = seasonal_naive(train, horizon=24, season=168)
+    assert out.index[0] == idx[-1] + pd.Timedelta(hours=1)
+    assert out["y_hat"].tolist() == train.iloc[-168:-144].tolist()  # misma hora, una semana antes
+    assert {"lower_80", "upper_80", "lower_95", "upper_95"} <= set(out.columns)
+
+
+def test_seasonal_naive_refuses_horizon_longer_than_season():
+    idx = pd.date_range("2019-01-01", periods=100, freq="h", tz="UTC")
+    with pytest.raises(ValueError):
+        seasonal_naive(pd.Series(1.0, index=idx), horizon=48, season=24)
+
+
+def test_seasonal_naive_fold_is_day_ahead_and_follows_contract():
+    zp = _zone_panel()
+    preds = seasonal_naive_fold(zp, FOLD, season=24)
+    assert validate_predictions(preds)
+    assert (preds["model"] == "SNaive24").all()
+    s = zp.set_index("ds")["y"]
+    expected = s.reindex(preds["ds"] - pd.Timedelta(hours=24)).to_numpy()
+    assert np.allclose(preds["y_hat"], expected)
+    # cada valor copiado es anterior al origen de su día (00:00 del día pronosticado)
+    origin = preds["ds"].dt.floor("D")
+    assert ((preds["ds"] - pd.Timedelta(hours=24)) < origin).all()
+
+
+def test_seasonal_naive_fold_band_uses_only_train():
+    a = _zone_panel()
+    b = a.copy()
+    b.loc[b["ds"] >= FOLD["test_start"], "y"] *= 3
+    pa, pb = seasonal_naive_fold(a, FOLD), seasonal_naive_fold(b, FOLD)
+    assert np.allclose(pa["upper_95"] - pa["y_hat"], pb["upper_95"] - pb["y_hat"])
