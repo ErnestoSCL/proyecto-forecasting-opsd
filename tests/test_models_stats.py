@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.models_stats import (  # noqa: E402
+    arima_forecast,
     entsoe_benchmark,
     ets_day_ahead,
     ets_fold,
@@ -19,7 +20,9 @@ from src.models_stats import (  # noqa: E402
     recent_residuals,
     save_train_times,
     seasonal_naive,
+    sarimax_fold,
     seasonal_naive_fold,
+    state_space_day_ahead,
 )
 from src.schema import PREDICTION_COLUMNS, validate_predictions  # noqa: E402
 
@@ -174,3 +177,54 @@ def test_ets_fold_is_causal_and_follows_contract():
     b, _ = ets_fold(b_panel, FOLD, window_days=28)
     before = a["ds"] < pd.Timestamp("2019-01-20", tz="UTC")
     assert np.allclose(a.loc[before, "y_hat"], b.loc[before, "y_hat"])  # el futuro no cambia el pasado
+
+
+# --------------------------------------------------------------------------- ARIMA / SARIMA(X)
+def _stationary_daily(days=60, seed=11):
+    idx = pd.date_range("2018-11-01", periods=24 * days, freq="h", tz="UTC")
+    rng = np.random.default_rng(seed)
+    return pd.Series(1000 + 300 * np.sin(np.arange(len(idx)) * 2 * np.pi / 24)
+                     + rng.normal(0, 20, len(idx)), index=idx, name="y")
+
+
+def test_arima_forecast_native_intervals_and_sparse_lags():
+    out = arima_forecast(_stationary_daily(), horizon=24, order=([1, 2, 24], 0, 0))
+    assert out.notna().all().all()
+    assert len(out) == 24
+    assert (out["lower_95"] <= out["lower_80"]).all() and (out["upper_80"] <= out["upper_95"]).all()
+
+
+def test_state_space_day_ahead_matches_refit_free_forecast():
+    """La predicción dinámica desde cada origen = filtrar hasta o - 1h y pronosticar (mismos parámetros)."""
+    from src.models_stats import _fit_sarimax
+
+    s = _daily_series()
+    res, mu = _fit_sarimax(s.iloc[: 24 * 40], (2, 0, 1))
+    res_full = res.apply((s - mu).asfreq("h"))
+    origin = s.index[24 * 50]
+    mine = state_space_day_ahead(res_full, [origin], mu)
+    ref = res.apply((s.loc[: origin - pd.Timedelta(hours=1)] - mu).asfreq("h")).get_forecast(24)
+    assert np.allclose(mine["y_hat"], ref.predicted_mean + mu)
+    assert np.allclose(mine["upper_95"], ref.conf_int(alpha=0.05).iloc[:, 1] + mu)
+
+
+def test_sarimax_fold_is_causal_and_follows_contract():
+    zp = _zone_panel()
+    a, info = sarimax_fold(zp, FOLD, order=(2, 0, 0), window_days=28)
+    assert validate_predictions(a)
+    assert (a["model"] == "ARIMA").all() and len(a) == 31 * 24
+    assert {"seconds", "aic", "converged"} <= set(info)
+    b_panel = zp.copy()
+    b_panel.loc[b_panel["ds"] >= pd.Timestamp("2019-01-20", tz="UTC"), "y"] += 10_000
+    b, _ = sarimax_fold(b_panel, FOLD, order=(2, 0, 0), window_days=28)
+    before = a["ds"] < pd.Timestamp("2019-01-20", tz="UTC")
+    assert np.allclose(a.loc[before, "y_hat"], b.loc[before, "y_hat"])
+
+
+def test_sarimax_fold_with_exog_uses_it():
+    zp = _zone_panel(bias=0.0)
+    with_x, _ = sarimax_fold(zp, FOLD, order=(1, 0, 0), window_days=28, model_name="SARIMAX",
+                             exog_col="tso_forecast")
+    without, _ = sarimax_fold(zp, FOLD, order=(1, 0, 0), window_days=28)
+    err = lambda p: (p["y"] - p["y_hat"]).abs().mean()
+    assert err(with_x) < err(without)  # la exógena informativa ayuda

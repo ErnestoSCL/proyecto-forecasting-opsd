@@ -111,3 +111,25 @@ En cada segmento se reportan dos ganadores: el de **menor MAE** y el de cobertur
 **Justificación.** Menor MAE en validación, empatado en la práctica con todo el train pero casi cuatro veces más rápido. Un año completo contiene todas las estaciones del año para estimar el patrón diario y la varianza del error.
 
 **Implementación.** Los parámetros y la varianza del error se estiman una vez por fold (D2). La serie se filtra con esos parámetros fijos y cada pronóstico diario sale del estado de la hora anterior al origen; `test_ets_day_ahead_matches_statsmodels` verifica que coincide con el pronóstico de statsmodels re-filtrando hasta cada origen.
+
+---
+
+## D6 · Orden del ARIMA
+
+**Fecha:** 2026-11-18 · **Estado:** decidida · **Se aplica en:** `sarimax_fold(..., order=([1, 2, 3, 23, 24, 25, 26], 0, 0), window_days=365)`, notebook 02.
+
+**Candidatos** (desde la PACF del nivel, notebook 01): AR(2), ARIMA(2,1,2), ARIMA(3,1,3), AR con rezagos 1, 2, 24 y 25, y AR con rezagos 1, 2, 3 y 23 a 26. El AR con el rezago 168 se descartó por costo: un solo ajuste superó los 8 minutos.
+
+**Etapa 1, AIC** (fold 2019-01, 5 zonas, ventana de 365 días): AR[1,2,3,23–26] 127,347 · AR[1,2,24,25] 128,810 · ARIMA(3,1,3) 133,184 · ARIMA(2,1,2) 133,763 · AR(2) 133,957.
+
+**Etapa 2, MAE en validación interna** (28 días; folds 2019-01, 04, 07 y 10; 5 zonas; los 3 mejores por AIC):
+
+| Candidato | MAE validación (MW) | Cobertura 95 % | Segundos |
+|---|---|---|---|
+| **AR[1,2,3,23–26]** | **1,500** | 0.913 | 2.2 |
+| AR[1,2,24,25] | 1,609 | 0.900 | 1.0 |
+| ARIMA(3,1,3) | 2,455 | 0.965 | 2.8 |
+
+**Decisión.** AR con rezagos 1, 2, 3, 23, 24, 25 y 26, igual para las cinco zonas (gana en todas). Resultados completos en `outputs/arima_order_selection.csv`.
+
+**Detalles numéricos** (en `_fit_sarimax`): la serie se centra con la media del train y el filtro usa inicialización aproximadamente difusa. Sin el centrado el optimizador no convergía en los AR con rezagos diarios; con la inicialización estacionaria la varianza inicial podía salir negativa (intervalos `NaN`). Con ambos ajustes convergen el 100 % de los modelos.

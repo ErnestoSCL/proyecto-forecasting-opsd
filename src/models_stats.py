@@ -206,8 +206,100 @@ def ets_fold(zone_panel, fold, window_days=None):
     return make_predictions(test, fc["y_hat"], fc, zone, fold["fold"], "ETS"), seconds
 
 
+def _fit_sarimax(y, order, seasonal_order=(0, 0, 0, 0), exog=None):
+    """Ajusta un SARIMAX sobre la serie centrada (restando su media) para estabilizar el optimizador.
+
+    Devuelve ``(resultado, media)``. Centrar evita que la constante (decenas de miles de MW) y la
+    varianza (millones) traben la optimización; los pronósticos se des-centran sumando la media.
+    """
+    import warnings
+
+    from statsmodels.tools.sm_exceptions import ConvergenceWarning
+    from statsmodels.tsa.statespace.sarimax import SARIMAX
+
+    mu = float(y.mean())
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", ConvergenceWarning)
+        warnings.simplefilter("ignore", UserWarning)
+        # Inicialización aproximadamente difusa: la estacionaria (ecuación de Lyapunov) es inestable
+        # con rezagos lejanos y raíces cercanas al círculo unitario y puede dar varianzas negativas.
+        model = SARIMAX(y.asfreq("h") - mu, order=order, seasonal_order=seasonal_order, exog=exog,
+                        trend="n", initialization="approximate_diffuse")
+        res = model.fit(disp=False, maxiter=200)
+    return res, mu
+
+
 def arima_forecast(train, horizon, order):
-    raise NotImplementedError("Etapa 1 — Adrián (A)")
+    """ARIMA con intervalos nativos de statsmodels. ``order`` admite rezagos sueltos, p. ej. ``([1, 2, 24], 0, 0)``.
+
+    Ajusta sobre ``train`` y pronostica las ``horizon`` horas siguientes. Devuelve
+    ``y_hat, lower_80, upper_80, lower_95, upper_95`` indexado por fecha.
+    """
+    res, mu = _fit_sarimax(train, order)
+    fc = res.get_forecast(horizon)
+    ci80, ci95 = fc.conf_int(alpha=0.20) + mu, fc.conf_int(alpha=0.05) + mu
+    return pd.DataFrame({"y_hat": fc.predicted_mean + mu,
+                         "lower_80": ci80.iloc[:, 0], "upper_80": ci80.iloc[:, 1],
+                         "lower_95": ci95.iloc[:, 0], "upper_95": ci95.iloc[:, 1]})
+
+
+def state_space_day_ahead(res_full, origins, mu, horizon=24, exog_full=None):
+    """Pronósticos day-ahead desde un modelo de espacio de estados filtrado con parámetros fijos.
+
+    Para cada origen ``o``, una predicción *dinámica* desde ``o`` solo usa datos anteriores a ``o``:
+    es idéntica a ``res.apply(datos hasta o - 1h).get_forecast(horizon)`` (lo verifica un test).
+    """
+    rows = []
+    for o in origins:
+        end = o + pd.Timedelta(hours=horizon - 1)
+        pred = res_full.get_prediction(start=o, end=end, dynamic=True)
+        ci80, ci95 = pred.conf_int(alpha=0.20), pred.conf_int(alpha=0.05)
+        rows.append(pd.DataFrame({
+            "ds": pd.date_range(o, periods=horizon, freq="h"),
+            "y_hat": pred.predicted_mean.to_numpy() + mu,
+            "lower_80": ci80.iloc[:, 0].to_numpy() + mu, "upper_80": ci80.iloc[:, 1].to_numpy() + mu,
+            "lower_95": ci95.iloc[:, 0].to_numpy() + mu, "upper_95": ci95.iloc[:, 1].to_numpy() + mu,
+        }))
+    return pd.concat(rows, ignore_index=True)
+
+
+def sarimax_fold(zone_panel, fold, order, seasonal_order=(0, 0, 0, 0), window_days=365,
+                 model_name="ARIMA", exog_col=None):
+    """ARIMA / SARIMA / SARIMAX day-ahead sobre el test de un fold, según la decisión D2.
+
+    1. Ajusta una vez con los últimos ``window_days`` días del train (serie centrada).
+    2. Aplica los parámetros fijos a la serie desde el inicio de la ventana hasta el fin del test
+       (filtro de Kalman causal).
+    3. Cada día a las 00:00 pronostica las 24 h siguientes con una predicción dinámica.
+
+    ``exog_col``: columna del panel usada como exógena (p. ej. ``"tso_forecast"``, disponible ex-ante).
+    Devuelve ``(predicciones, info)`` con ``seconds``, ``aic`` y ``converged``.
+    """
+    import time
+
+    from .validation import forecast_origins
+
+    zone = zone_panel["zone"].iloc[0]
+    df = zone_panel.set_index("ds").sort_index()
+    train = df.loc[:fold["train_end"]]
+    if window_days is not None:
+        train = train.iloc[-24 * window_days:]
+    exog_train = None if exog_col is None else train[[exog_col]]
+    t0 = time.perf_counter()
+    res, mu = _fit_sarimax(train["y"], order, seasonal_order, exog_train)
+    seconds = time.perf_counter() - t0
+
+    full = df.loc[train.index[0]:fold["test_end"]]
+    exog_full = None if exog_col is None else full[[exog_col]]
+    res_full = res.apply((full["y"] - mu).asfreq("h"), exog=exog_full)
+    fc = state_space_day_ahead(res_full, forecast_origins(fold), mu)
+    test = zone_panel[(zone_panel["ds"] >= fold["test_start"]) & (zone_panel["ds"] <= fold["test_end"])]
+    fc = fc.set_index("ds").reindex(test["ds"])
+    if fc.isna().any().any():
+        raise ValueError(f"{model_name} produjo valores faltantes en {zone} {fold['fold']} "
+                         "(revisar estacionariedad o convergencia).")
+    info = {"seconds": seconds, "aic": res.aic, "converged": bool(res.mle_retvals.get("converged", True))}
+    return make_predictions(test, fc["y_hat"], fc, zone, fold["fold"], model_name), info
 
 
 def sarimax_forecast(train, horizon, order, seasonal_order, exog_train=None, exog_future=None):
