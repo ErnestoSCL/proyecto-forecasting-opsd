@@ -20,7 +20,7 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 - [x] `build_panel()`: formato long `zone, ds, y, tso_forecast` para las 5 zonas de `schema.ZONES`.
 - [x] `data_contract()`: filas, rango temporal, nulos por columna, duplicados y huecos de la rejilla horaria.
 - [x] `impute_causal()`: forward-fill con límite de 24 h y respaldo con la mediana del train del fold. Nunca interpolación bilateral.
-- [ ] Construir la matriz de disponibilidad de covariables (sección 4 de `PROYECTO.md`) como tabla en el notebook 01.
+- [x] Construir la matriz de disponibilidad de covariables (sección 4 de `PROYECTO.md`) como tabla en el notebook 01.
 
 ## 3. Validación (`src/validation.py`)
 
@@ -48,7 +48,7 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 
 ## 5. Análisis exploratorio (`notebooks/01_eda.ipynb`)
 
-- [ ] Contrato de datos y matriz de disponibilidad.
+- [x] Contrato de datos y matriz de disponibilidad.
 - [ ] Perfiles por hora, día de semana y mes; mapa de calor hora × día.
 - [ ] Descomposición STL con periodo 24 y 168.
 - [ ] ADF y KPSS sobre el nivel y sobre la diferencia diaria y semanal, con la lectura conjunta de ambos tests.
