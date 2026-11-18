@@ -54,7 +54,7 @@ Corresponde a las semanas 1 a 3 del curso. Construyes la base que usan Ernesto y
 - [x] ADF y KPSS sobre el nivel y sobre la diferencia diaria y semanal, con la lectura conjunta de ambos tests.
 - [x] ACF y PACF para justificar órdenes y lags.
 - [x] Efecto de feriados alemanes.
-- [ ] Caída por COVID-19 en 2020 comparada con 2019.
+- [x] Caída por COVID-19 en 2020 comparada con 2019.
 - [ ] Cerrar con una lista de hallazgos que orienten el modelado.
 
 ## 6. Modelos estadísticos (`src/models_stats.py`, `notebooks/02_modelos_estadisticos.ipynb`)
