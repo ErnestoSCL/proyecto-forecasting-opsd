@@ -62,6 +62,27 @@ def save_train_times(times, path=TRAIN_TIMES_PATH):
     return path
 
 
+def run_or_load(model_name, compute, recalculate=False, out_dir=None, times_path=TRAIN_TIMES_PATH):
+    """Corre un modelo y guarda sus resultados, o lee los ya guardados.
+
+    * ``compute``: función sin argumentos que devuelve ``(predicciones, tiempos)``; ``tiempos`` es una
+      lista de dicts ``model, zone, fold, seconds``.
+    * ``recalculate=False``: lee ``outputs/predictions/<model_name>.csv`` (segundos).
+      ``recalculate=True``: llama a ``compute``, guarda predicciones y tiempos, y los devuelve.
+
+    Permite ejecutar un notebook completo sin reentrenar todo (la regla del relevo pide que el
+    siguiente integrante lo corra antes de empezar) y recalcular cuando haga falta.
+    """
+    from .schema import load_predictions, save_predictions
+
+    if recalculate:
+        preds, times = compute()
+        save_predictions(preds, model_name, out_dir=out_dir)
+        save_train_times(times, times_path)
+        return preds
+    return load_predictions([model_name], out_dir=out_dir)
+
+
 # --------------------------------------------------------------------------- benchmark ENTSO-E
 def entsoe_benchmark(zone_panel, fold, residual_days=None):
     """Pronóstico oficial del operador como un modelo más (``model = "ENTSOE"``).

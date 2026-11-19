@@ -18,6 +18,7 @@ from src.models_stats import (  # noqa: E402
     ets_forecast,
     make_predictions,
     recent_residuals,
+    run_or_load,
     save_train_times,
     seasonal_naive,
     sarimax_fold,
@@ -249,3 +250,20 @@ def test_sarimax_fold_imputes_missing_exog_causally():
                                exog_col="tso_forecast")
     assert validate_predictions(preds) and preds.notna().all().all()
     assert info["beta_exog"] > 0   # la exógena entra con signo positivo (más pronóstico, más demanda)
+
+
+# --------------------------------------------------------------------------- correr o cargar
+def test_run_or_load_computes_once_then_reads(tmp_path):
+    calls = []
+
+    def compute():
+        calls.append(1)
+        return entsoe_benchmark(_zone_panel(), FOLD), [
+            {"model": "ENTSOE", "zone": "DE", "fold": "2019-01", "seconds": 0.1}]
+
+    times = tmp_path / "times.csv"
+    a = run_or_load("ENTSOE", compute, recalculate=True, out_dir=tmp_path, times_path=times)
+    b = run_or_load("ENTSOE", compute, recalculate=False, out_dir=tmp_path, times_path=times)
+    assert len(calls) == 1                       # la segunda vez no recalcula
+    assert times.exists() and len(a) == len(b)
+    assert np.allclose(a["y_hat"], b["y_hat"], atol=0.005)
