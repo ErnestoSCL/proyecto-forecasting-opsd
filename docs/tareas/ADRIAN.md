@@ -66,7 +66,7 @@ Todos los modelos deben producir intervalos al 80 % y 95 % y guardarse con el fo
 - [x] ETS con estacionalidad 24.
 - [x] ARIMA: orden elegido con ACF/PACF y AIC en train, confirmado con MAE en validación.
 - [x] SARIMA con estacionalidad diaria, de forma parsimoniosa (el curso usó `(1,0,1)(1,0,0,24)`).
-- [ ] SARIMAX con el pronóstico ENTSO-E como exógena (disponible de antemano, no es oracle).
+- [x] SARIMAX con el pronóstico ENTSO-E como exógena (disponible de antemano, no es oracle).
 - [ ] Diagnóstico de residuos del mejor modelo estadístico: Ljung-Box, Jarque-Bera y ARCH LM.
 - [ ] Gráfico con banda e intervalos para cada modelo en al menos una zona y un fold representativo.
 - [ ] Tabla de resultados por modelo y zona: MAE, MASE, cobertura 80 % y 95 %, violaciones.
