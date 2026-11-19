@@ -1,0 +1,15 @@
+caso,segmento,mejor_modelo_mae,mae,mejor_modelo_cobertura,cobertura_95
+zona,50hertz,SARIMAX,531.879,SNaive24,0.948
+zona,DE,SARIMAX,1078.156,SNaive168,0.952
+zona,amprion,SARIMAX,459.415,SARIMAX,0.954
+zona,tennet,SNaive168,828.129,SNaive168,0.953
+zona,transnetbw,SARIMAX,212.838,SNaive168,0.952
+tipo_hora,punta,SARIMAX,754.684,SNaive24,0.943
+tipo_hora,valle,SARIMAX,499.444,ARIMA,0.949
+tipo_dia,feriado,SARIMAX,796.342,ENTSOE,0.922
+tipo_dia,fin_de_semana,SARIMAX,569.049,SNaive24,0.94
+tipo_dia,laborable,SARIMAX,645.055,SARIMAX,0.944
+periodo,2019,SARIMAX,659.239,SNaive24,0.95
+periodo,COVID 2020,SARIMAX,572.185,SARIMAX,0.965
+recursos,bajo costo,ENTSOE,935.56,SNaive168,0.955
+recursos,sin restricción,SARIMAX,627.064,SARIMAX,0.951

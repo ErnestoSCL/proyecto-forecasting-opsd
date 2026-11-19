@@ -285,7 +285,7 @@ def state_space_day_ahead(res_full, origins, mu, horizon=24, exog_full=None):
 
 
 def sarimax_fold(zone_panel, fold, order, seasonal_order=(0, 0, 0, 0), window_days=365,
-                 model_name="ARIMA", exog_col=None):
+                 model_name="ARIMA", exog_col=None, return_results=False):
     """ARIMA / SARIMA / SARIMAX day-ahead sobre el test de un fold, según la decisión D2.
 
     1. Ajusta una vez con los últimos ``window_days`` días del train (serie centrada).
@@ -294,7 +294,8 @@ def sarimax_fold(zone_panel, fold, order, seasonal_order=(0, 0, 0, 0), window_da
     3. Cada día a las 00:00 pronostica las 24 h siguientes con una predicción dinámica.
 
     ``exog_col``: columna del panel usada como exógena (p. ej. ``"tso_forecast"``, disponible ex-ante).
-    Devuelve ``(predicciones, info)`` con ``seconds``, ``aic`` y ``converged``.
+    Devuelve ``(predicciones, info)`` con ``seconds``, ``aic`` y ``converged``; con
+    ``return_results=True`` agrega el resultado de statsmodels ajustado (para diagnosticar residuos).
     """
     import time
 
@@ -332,7 +333,43 @@ def sarimax_fold(zone_panel, fold, order, seasonal_order=(0, 0, 0, 0), window_da
     info = {"seconds": seconds, "aic": res.aic, "converged": bool(res.mle_retvals.get("converged", True))}
     if exog_col is not None:
         info["beta_exog"] = float(res.params.get(exog_col, np.nan))
-    return make_predictions(test, fc["y_hat"], fc, zone, fold["fold"], model_name), info
+    preds = make_predictions(test, fc["y_hat"], fc, zone, fold["fold"], model_name)
+    return (preds, info, res) if return_results else (preds, info)
+
+
+def residual_diagnostics(resid, lags=(24, 168), arch_lags=24, alpha=0.05):
+    """Ljung-Box, Jarque-Bera y ARCH LM sobre residuos (monografía, cap. 2.6).
+
+    * **Ljung-Box** (H0: sin autocorrelación hasta el rezago k): si se rechaza, queda estructura
+      que el modelo no capturó.
+    * **Jarque-Bera** (H0: normalidad): si se rechaza, los intervalos gaussianos pueden fallar en
+      las colas.
+    * **ARCH LM** (H0: varianza constante): si se rechaza, la incertidumbre cambia en el tiempo y
+      una banda de ancho fijo queda corta en los periodos agitados.
+
+    Devuelve una tabla ``prueba, estadístico, p_valor, rechaza_H0, lectura``.
+    """
+    from statsmodels.stats.diagnostic import acorr_ljungbox, het_arch
+    from statsmodels.stats.stattools import jarque_bera
+
+    r = pd.Series(resid).dropna().to_numpy()
+    rows = []
+    lb = acorr_ljungbox(r, lags=list(lags))
+    for k in lags:
+        stat, p = float(lb.loc[k, "lb_stat"]), float(lb.loc[k, "lb_pvalue"])
+        rows.append({"prueba": f"Ljung-Box (rezago {k})", "estadístico": stat, "p_valor": p,
+                     "rechaza_H0": p < alpha,
+                     "lectura": "queda autocorrelación" if p < alpha else "sin autocorrelación"})
+    jb_stat, jb_p, skew, kurt = jarque_bera(r)
+    rows.append({"prueba": "Jarque-Bera", "estadístico": float(jb_stat), "p_valor": float(jb_p),
+                 "rechaza_H0": jb_p < alpha,
+                 "lectura": (f"no normal (asimetría {skew:.2f}, curtosis {kurt:.1f})"
+                             if jb_p < alpha else "compatible con normal")})
+    arch_stat, arch_p, _, _ = het_arch(r, nlags=arch_lags)
+    rows.append({"prueba": f"ARCH LM ({arch_lags} rezagos)", "estadístico": float(arch_stat),
+                 "p_valor": float(arch_p), "rechaza_H0": arch_p < alpha,
+                 "lectura": "varianza cambiante" if arch_p < alpha else "varianza constante"})
+    return pd.DataFrame(rows)
 
 
 def sarimax_forecast(train, horizon, order, seasonal_order, exog_train=None, exog_future=None):

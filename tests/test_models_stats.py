@@ -18,6 +18,7 @@ from src.models_stats import (  # noqa: E402
     ets_forecast,
     make_predictions,
     recent_residuals,
+    residual_diagnostics,
     run_or_load,
     save_train_times,
     seasonal_naive,
@@ -267,3 +268,27 @@ def test_run_or_load_computes_once_then_reads(tmp_path):
     assert len(calls) == 1                       # la segunda vez no recalcula
     assert times.exists() and len(a) == len(b)
     assert np.allclose(a["y_hat"], b["y_hat"], atol=0.005)
+
+
+# --------------------------------------------------------------------------- diagnóstico de residuos
+def test_residual_diagnostics_accepts_white_noise():
+    r = np.random.default_rng(42).normal(0, 1, 5000)
+    d = residual_diagnostics(r).set_index("prueba")
+    assert not d["rechaza_H0"].any()   # ruido blanco normal: ningún test debería rechazar
+
+
+def test_residual_diagnostics_detects_problems():
+    rng = np.random.default_rng(42)
+    e = rng.standard_t(df=3, size=5000)                 # colas pesadas -> no normal
+    ar = np.zeros(5000)
+    for t in range(1, 5000):
+        ar[t] = 0.7 * ar[t - 1] + e[t]                  # autocorrelación
+    vol = e * np.repeat(rng.uniform(0.5, 3, 50), 100)   # varianza por tramos -> ARCH
+    assert residual_diagnostics(ar).set_index("prueba").loc["Ljung-Box (rezago 24)", "rechaza_H0"]
+    assert residual_diagnostics(e).set_index("prueba").loc["Jarque-Bera", "rechaza_H0"]
+    assert residual_diagnostics(vol).set_index("prueba").loc["ARCH LM (24 rezagos)", "rechaza_H0"]
+
+
+def test_sarimax_fold_can_return_fitted_results():
+    preds, info, res = sarimax_fold(_zone_panel(), FOLD, order=(1, 0, 0), window_days=28, return_results=True)
+    assert len(res.resid) == 28 * 24 and validate_predictions(preds)
