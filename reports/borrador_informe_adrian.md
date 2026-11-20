@@ -58,3 +58,89 @@ El análisis exploratorio (notebook 01) dejó cinco hallazgos que orientan todo 
 5. **Hay un piso de error razonable.** El residuo de la descomposición es alrededor del 3.5 % de la demanda. Un error de backtest muy por debajo de ese nivel nos haría sospechar de una fuga de información.
 
 > **Nota para el grupo.** El análisis corrige tres datos de `PROYECTO.md`: los nulos están en el pronóstico del operador y no en la demanda; la caída de 2020 es de 4.9 % si se comparan los mismos meses (enero a septiembre), no 5.3 %; y las razones pico/valle y laborable/domingo son 1.47 y 1.28 con hora local de Berlín (el documento dice 1.46 y 1.30).
+
+---
+
+## Para la sección 3 · Método (parte estadística)
+
+### 3.x Validación walk-forward con embargo
+
+Evaluamos todos los modelos con el mismo esquema, definido una sola vez en `src/validation.py` y congelado en `outputs/folds.csv`:
+
+```
+TRAIN: todo el pasado desde 2015   |   EMBARGO: 24 h   |   TEST: un mes completo
+```
+
+- **19 folds mensuales.** Doce de 2019 forman la comparación principal (`main`); siete, de marzo a septiembre de 2020, miden el comportamiento durante el COVID-19 (`drift`) y se reportan aparte para no mezclar regímenes.
+- **Train expansivo.** Cada fold aprende con toda la historia anterior: pasa de 35,040 horas (fold de enero de 2019) a 49,656 (septiembre de 2020).
+- **Embargo de 24 h.** Entre el último dato de entrenamiento y el primero de prueba queda un día vacío, para que nada del final del train se cuele en el test.
+- **El test se mira una sola vez.** Todas las decisiones de modelado (órdenes, ventanas, especificaciones) se tomaron con una **validación interna**: los últimos 28 días del train de cada fold. El test solo sirvió para medir.
+
+Como los folds quedan en un archivo, Ernesto y Diego evalúan sus modelos exactamente en las mismas horas. Un test (`test_frozen_folds_file_matches_definition`) avisa si alguien los cambia sin acordarlo con el grupo.
+
+### 3.x Protocolo day-ahead
+
+El problema real no es pronosticar un mes de golpe, sino lo que hace un operador cada día: **a las 00:00 UTC emitir las 24 horas siguientes** con lo que sabe hasta ese momento. Por eso cada mes de test se recorre día por día (31 emisiones en enero). Para todos los modelos fijamos la misma regla (decisión D2):
+
+- Los **parámetros** se estiman **una vez por fold**, solo con el train.
+- En cada emisión diaria el modelo **actualiza su estado** con la demanda ya observada (hasta la hora anterior), sin reestimar nada.
+
+Así trabaja un operador, que no recalibra su modelo cada noche pero sí conoce el consumo de ayer, y evita reajustar 31 veces por mes. En los modelos de espacio de estados (ETS, ARIMA, SARIMA y SARIMAX) lo implementamos filtrando la serie una sola vez con los parámetros fijos y pronosticando desde el estado de cada origen. Dos tests comprueban que el resultado es idéntico al de statsmodels re-filtrando hasta cada día.
+
+### 3.x Métricas
+
+| Métrica | Qué mide | Lectura |
+|---|---|---|
+| MAE (MW) | Error promedio, en las unidades del operador | Menor es mejor |
+| MASE | MAE dividido por el error del Seasonal Naive 168 dentro del train de cada fold | Menor que 1: mejor que copiar la semana pasada. Pone las cinco zonas en la misma escala |
+| Cobertura 80 % y 95 % | Proporción de horas en que la demanda real cae dentro de la banda | Debe acercarse a 0.80 y 0.95 |
+| Violaciones superior e inferior | Horas en que la demanda queda por encima o por debajo de la banda | Al 95 %, cerca de 2.5 % de cada lado. La superior es la peligrosa (riesgo de déficit) |
+| Ancho medio de la banda (MW) | Cuánto rango entrega el modelo | A igual cobertura, más angosto es más útil |
+
+Todas se calculan con `src/metrics.py` (`summarize()`), la misma función que usan Ernesto y Diego para que las tablas sean comparables.
+
+### 3.x Modelos estadísticos y sus intervalos
+
+Avanzamos de lo más simple a lo más complejo. Cada modelo tenía que justificar su costo frente a los anteriores.
+
+| Modelo | Qué hace | Cómo elegimos su forma | Intervalo |
+|---|---|---|---|
+| **ENTSO-E** | Pronóstico oficial del operador, publicado el día anterior; es la referencia profesional | — | Cuantiles empíricos de su error en el train (D4: toda la historia) |
+| **Seasonal Naive 24** | Copia la demanda de ayer a la misma hora | — | Cuantiles empíricos de sus errores en el train |
+| **Seasonal Naive 168** | Copia la demanda de la semana pasada, mismo día y hora | — | Cuantiles empíricos de sus errores en el train |
+| **ETS(A,N,A), *m* = 24** | Suavizado con nivel y patrón diario que se actualizan con cada hora | Ventana de 365 días, por validación interna (D5) | Nativo (normal) |
+| **ARIMA** | Autorregresivo con rezagos 1, 2, 3 y 23 a 26 ("la hora anterior" y "el mismo momento de ayer") | Candidatos desde la PACF, AIC en el train y MAE en validación (D6) | Nativo (normal) |
+| **SARIMA (1,0,1)(1,0,0)<sub>24</sub>** | Agrega un bloque estacional diario | El orden del curso ganó en validación a tres variantes más ricas (D7) | Nativo (normal) |
+| **SARIMAX** | El SARIMA anterior con el pronóstico del operador como exógena | Ganó en validación a una regresión con errores AR(2) y al ARIMA con la exógena (D8) | Nativo (normal) |
+
+**Intervalos empíricos.** Para los modelos sin varianza propia (el operador y los naive), la banda se arma con los cuantiles de los errores que el modelo cometió en el train. No supone normalidad y permite bandas asimétricas. Para elegir qué errores usar comparamos, en validación interna, toda la historia contra ventanas de 28 a 365 días: toda la historia fue la que más se acercó a la cobertura prometida (D4). Ernesto reutiliza este mismo método (`src/intervals.py`) como intervalo conformal para sus modelos.
+
+**Dos lecciones de la selección de modelos.**
+
+- **El AIC no basta.** En el SARIMA, el AIC prefería la variante más compleja; la validación eligió el orden del curso, que tiene el mismo error y es doce veces más rápido. Elegir solo por AIC nos habría costado más de una hora de cómputo sin mejorar nada.
+- **La estacionalidad semanal no cabe en un SARIMA.** El EDA sugería un término estacional de periodo 168, pero un solo ajuste con el rezago 168 superó los 8 minutos (el modelo arrastra 168 estados internos), y harían falta 95 ajustes. La semana entra al modelo a través de la exógena: el pronóstico del operador ya incorpora el día de la semana y los feriados.
+
+### 3.x Detalles de implementación que afectan la reproducibilidad
+
+- **Exógena del SARIMAX.** El pronóstico del operador se imputa con D1 y se centra con su media del train, igual que la demanda. Es información disponible de antemano, no un escenario *oracle*.
+- **Estabilidad numérica.** En ARIMA, SARIMA y SARIMAX la serie se centra con su media del train y el filtro de Kalman arranca con inicialización aproximadamente difusa. Sin esos dos ajustes, el optimizador no convergía en los modelos con rezagos diarios y algunas bandas salían vacías (`NaN`). Con ellos, el 100 % de los 95 ajustes por modelo convergió.
+- **Tiempo de entrenamiento** (95 ajustes por modelo, `outputs/train_times.csv`): el operador y los naive, menos de un segundo en total; ETS 95 s; ARIMA 205 s; SARIMA 370 s; SARIMAX 881 s (unos 15 minutos).
+- **Reproducción.** El notebook 02 lee por defecto las predicciones guardadas y corre en alrededor de un minuto; con `RECALCULAR = True` reentrena los siete modelos en unos 30 minutos.
+
+---
+
+## Apéndice para las secciones 4 y 6 · Resultados de la etapa A (referencia)
+
+No es parte de lo asignado a Adrián, pero puede servir a Diego para redactar. Tablas completas en `outputs/results_stats_main.csv`, `results_stats_drift.csv` y `best_by_case_stats.csv`.
+
+| Modelo | MASE 2019 | Cobertura 95 % | Ancho banda 95 % (MW) | MASE COVID 2020 |
+|---|---|---|---|---|
+| SARIMAX | **0.73** | 0.943 | **3,383** | **0.60** |
+| ENTSO-E | 1.07 | 0.940 | 4,359 | 0.83 |
+| SNaive168 | 1.11 | 0.948 | 7,584 | 0.93 |
+| ARIMA | 1.45 | 0.906 | 7,921 | 1.24 |
+| ETS | 1.54 | 0.870 | 6,904 | 1.47 |
+| SARIMA | 1.56 | 0.903 | 8,424 | 1.39 |
+| SNaive24 | 1.78 | 0.950 | 12,878 | 1.51 |
+
+En una frase: ningún modelo que solo mira la propia serie le gana a copiar la semana pasada, y el que combina la serie con el pronóstico del operador le gana a todos. Frente al operador, el SARIMAX reduce el error entre 17 % (Amprion) y 44 % (DE y 50Hertz). La excepción es TenneT, donde gana el Seasonal Naive 168 porque el pronóstico del operador viene sesgado.
