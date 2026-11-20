@@ -62,7 +62,7 @@ Mejor resultado de la etapa A por zona, en los folds de 2019 (MAE en MW):
 | Amprion | SARIMAX | **425** | 0.962 | 2,372 |
 | 50Hertz | SARIMAX | **595** | 0.953 | 3,040 |
 | TransnetBW | SARIMAX | **230** | 0.952 | 1,244 |
-| TenneT | SNaive168 | **833** | 0.953 | — |
+| TenneT | SNaive168 | **833** | 0.946 | 5,225 |
 
 Referencia del operador (ENTSO-E): DE 1,989 · Amprion 513 · 50Hertz 1,067 · TransnetBW 316 · TenneT 1,164.
 
