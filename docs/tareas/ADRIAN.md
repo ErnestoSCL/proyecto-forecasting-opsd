@@ -80,9 +80,9 @@ Todos los modelos deben producir intervalos al 80 % y 95 % y guardarse con el fo
 
 ## Entrega a Ernesto
 
-- [ ] Módulos `data.py`, `validation.py`, `intervals.py`, `metrics.py`, `plots.py`, `models_stats.py` y las funciones de guardado de `schema.py` funcionando.
-- [ ] Folds congelados y guardados.
-- [ ] Predicciones en `outputs/predictions/`: ENTSOE, SNaive24, SNaive168, ETS, ARIMA, SARIMA, SARIMAX. Cada archivo pasa `validate_predictions()`.
-- [ ] Notebooks 01 y 02 ejecutados de principio a fin.
-- [ ] Tabla de resultados: es la vara que Ernesto debe superar.
+- [x] Módulos `data.py`, `validation.py`, `intervals.py`, `metrics.py`, `plots.py`, `models_stats.py` y las funciones de guardado de `schema.py` funcionando.
+- [x] Folds congelados y guardados.
+- [x] Predicciones en `outputs/predictions/`: ENTSOE, SNaive24, SNaive168, ETS, ARIMA, SARIMA, SARIMAX. Cada archivo pasa `validate_predictions()`.
+- [x] Notebooks 01 y 02 ejecutados de principio a fin.
+- [x] Tabla de resultados: es la vara que Ernesto debe superar.
 - [ ] Rama `etapa-a-adrian` integrada a `main` y tests pasando.
