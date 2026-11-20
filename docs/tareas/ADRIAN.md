@@ -76,7 +76,7 @@ Todos los modelos deben producir intervalos al 80 % y 95 % y guardarse con el fo
 
 ## 7. Informe
 
-- [ ] Redactar en un borrador markdown que Diego integre: la parte de datos de la sección 2 (Problema y datos) y la parte estadística de la sección 3 (Método) del informe final.
+- [x] Redactar en un borrador markdown que Diego integre: la parte de datos de la sección 2 (Problema y datos) y la parte estadística de la sección 3 (Método) del informe final.
 
 ## Entrega a Ernesto
 
