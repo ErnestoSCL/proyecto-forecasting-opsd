@@ -74,7 +74,13 @@ Resultado esperado de `pytest` mientras `src/features.py` no esté implementado:
 
 ### PyTorch en CPU
 
-El proyecto no usa GPU. En Windows y macOS, `pip install -r requirements.txt` ya instala la versión de CPU. En Linux, `pip` descarga por defecto la versión con CUDA (varios GB); para evitarlo, instalar PyTorch primero desde el índice de CPU y después el resto:
+La GPU es opcional: `src/models_dl.py` usa CUDA si está disponible y, si no, la CPU (los notebooks con `RECALCULAR = False` no la necesitan). Para entrenar LSTM y N-BEATS en una GPU NVIDIA reciente (serie RTX 50, CUDA 12.8 o superior):
+
+```bash
+python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+```
+
+Sin GPU: en Windows y macOS, `pip install -r requirements.txt` ya instala la versión de CPU. En Linux, `pip` descarga por defecto la versión con CUDA (varios GB); para evitarlo, instalar PyTorch primero desde el índice de CPU y después el resto:
 
 ```bash
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu

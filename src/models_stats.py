@@ -264,20 +264,23 @@ def arima_forecast(train, horizon, order):
                          "lower_95": ci95.iloc[:, 0], "upper_95": ci95.iloc[:, 1]})
 
 
-def state_space_day_ahead(res_full, origins, mu, horizon=24, exog_full=None):
+def state_space_day_ahead(res_full, origins, mu, horizon=24, exog_full=None, gap=0):
     """Pronósticos day-ahead desde un modelo de espacio de estados filtrado con parámetros fijos.
 
     Para cada origen ``o``, una predicción *dinámica* desde ``o`` solo usa datos anteriores a ``o``:
     es idéntica a ``res.apply(datos hasta o - 1h).get_forecast(horizon)`` (lo verifica un test).
+
+    ``gap`` (escenario justo): la predicción dinámica empieza en ``o - gap`` (solo usa datos hasta
+    ``o - gap - 1h``) y se devuelven únicamente las ``horizon`` horas desde ``o``.
     """
     rows = []
     for o in origins:
         end = o + pd.Timedelta(hours=horizon - 1)
-        pred = res_full.get_prediction(start=o, end=end, dynamic=True)
-        ci80, ci95 = pred.conf_int(alpha=0.20), pred.conf_int(alpha=0.05)
+        pred = res_full.get_prediction(start=o - pd.Timedelta(hours=gap), end=end, dynamic=True)
+        ci80, ci95 = pred.conf_int(alpha=0.20).iloc[gap:], pred.conf_int(alpha=0.05).iloc[gap:]
         rows.append(pd.DataFrame({
             "ds": pd.date_range(o, periods=horizon, freq="h"),
-            "y_hat": pred.predicted_mean.to_numpy() + mu,
+            "y_hat": pred.predicted_mean.iloc[gap:].to_numpy() + mu,
             "lower_80": ci80.iloc[:, 0].to_numpy() + mu, "upper_80": ci80.iloc[:, 1].to_numpy() + mu,
             "lower_95": ci95.iloc[:, 0].to_numpy() + mu, "upper_95": ci95.iloc[:, 1].to_numpy() + mu,
         }))
@@ -285,7 +288,7 @@ def state_space_day_ahead(res_full, origins, mu, horizon=24, exog_full=None):
 
 
 def sarimax_fold(zone_panel, fold, order, seasonal_order=(0, 0, 0, 0), window_days=365,
-                 model_name="ARIMA", exog_col=None, return_results=False):
+                 model_name="ARIMA", exog_col=None, return_results=False, gap=0):
     """ARIMA / SARIMA / SARIMAX day-ahead sobre el test de un fold, según la decisión D2.
 
     1. Ajusta una vez con los últimos ``window_days`` días del train (serie centrada).
@@ -294,6 +297,7 @@ def sarimax_fold(zone_panel, fold, order, seasonal_order=(0, 0, 0, 0), window_da
     3. Cada día a las 00:00 pronostica las 24 h siguientes con una predicción dinámica.
 
     ``exog_col``: columna del panel usada como exógena (p. ej. ``"tso_forecast"``, disponible ex-ante).
+    ``gap``: 0 en el escenario principal; ``validation.FAIR_GAP`` (16) en el escenario justo.
     Devuelve ``(predicciones, info)`` con ``seconds``, ``aic`` y ``converged``; con
     ``return_results=True`` agrega el resultado de statsmodels ajustado (para diagnosticar residuos).
     """
@@ -324,7 +328,7 @@ def sarimax_fold(zone_panel, fold, order, seasonal_order=(0, 0, 0, 0), window_da
     full = df.loc[train.index[0]:fold["test_end"]]
     exog_full = None if exog_col is None else (full[[exog_col]] - mx).asfreq("h")
     res_full = res.apply((full["y"] - mu).asfreq("h"), exog=exog_full)
-    fc = state_space_day_ahead(res_full, forecast_origins(fold), mu)
+    fc = state_space_day_ahead(res_full, forecast_origins(fold), mu, gap=gap)
     test = zone_panel[(zone_panel["ds"] >= fold["test_start"]) & (zone_panel["ds"] <= fold["test_end"])]
     fc = fc.set_index("ds").reindex(test["ds"])
     if fc.isna().any().any():
