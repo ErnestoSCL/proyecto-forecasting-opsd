@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Presentación Ejecutiva · Pronóstico Probabilístico OPSD Alemania</title>
+  <style>
+    :root {
+      --navy: #1b365d;
+      --slate: #2c3e50;
+      --blue: #2b5c8f;
+      --accent: #d95f02;
+      --red: #c0392b;
+      --green: #1e8449;
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --border: #dce3ec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: #222;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.42;
+    }
+    .slide {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 6px solid var(--navy);
+      border-radius: 6px;
+      width: 1120px;
+      min-height: 640px;
+      margin: 0 auto 32px auto;
+      padding: 28px 38px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      position: relative;
+      page-break-after: always;
+    }
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid #eef2f7;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .slide-header h1 {
+      font-size: 22px;
+      color: var(--navy);
+      margin: 0;
+    }
+    .slide-num {
+      font-size: 13px;
+      font-weight: 600;
+      color: #6c7a89;
+      background: #eef2f7;
+      padding: 3px 10px;
+      border-radius: 12px;
+    }
+    h2 {
+      font-size: 16px;
+      color: var(--blue);
+      margin: 10px 0 8px 0;
+    }
+    p, li {
+      font-size: 13.5px;
+      margin: 5px 0;
+    }
+    ul { padding-left: 20px; margin: 6px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 12.2px;
+    }
+    th {
+      background: var(--navy);
+      color: #fff;
+      text-align: left;
+      padding: 6px 8px;
+      font-weight: 600;
+    }
+    td {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    tr:nth-child(even) td { background: #f9fbfd; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .best { font-weight: 700; color: var(--green); }
+    .warn { font-weight: 700; color: var(--red); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .callout {
+      background: #f0f5fa;
+      border-left: 4px solid var(--blue);
+      padding: 10px 14px;
+      margin: 10px 0;
+      font-size: 12.8px;
+    }
+    .callout-warn {
+      background: #fdf3f2;
+      border-left: 4px solid var(--red);
+      padding: 10px 14px;
+      margin: 10px 0;
+      font-size: 12.8px;
+    }
+    .fig-box {
+      text-align: center;
+      margin: 8px 0;
+    }
+    .fig-box img {
+      max-width: 100%;
+      max-height: 250px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+    .footer {
+      position: absolute;
+      bottom: 12px;
+      left: 38px;
+      right: 38px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #7f8c8d;
+      border-top: 1px solid #eef2f7;
+      padding-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- SLIDE 1 -->
+<section class="slide">
+  <div class="slide-header">
+    <h1>1. El Problema Operativo del TSO y el Costo Asimétrico del Error</h1>
+    <span class="slide-num">Diapositiva 1 / 12</span>
+  </div>
+  <h2>Pronóstico Probabilístico Day-Ahead de la Demanda Eléctrica Horaria en Alemania (OPSD 2015–2020)</h2>
+  <div class="grid-2">
+    <div>
+      <p><strong>La decisión operativa day-ahead:</strong></p>
+      <ul>
+        <li>Cada día los operadores del sistema de transmisión (TSO: <strong>50Hertz, Amprion, TenneT, TransnetBW</strong>) programan con 24 h de anticipación la generación base y la reserva de balance.</li>
+        <li><strong>Subestimar la demanda (Déficit, $Y_t &gt; U_t$):</strong> Falta capacidad programada; exige activar reserva secundaria/terciaria cara o arriesga estabilidad de red.</li>
+        <li><strong>Sobreestimar la demanda (Exceso, $Y_t &lt; L_t$):</strong> Se despachó generación ociosa o redespacho a pérdida.</li>
+      </ul>
+      <div class="callout">
+        <strong>Por qué un rango calibrado y no solo un punto:</strong><br>
+        • <strong>$P_{50}$ (Pronóstico puntual):</strong> Programación de generación base.<br>
+        • <strong>Bandas 80 % ($[P_{10}, P_{90}]$) y 95 % ($[P_{2.5}, P_{97.5}]$):</strong> Dimensionamiento de reserva operativa con riesgo acotado.
+      </div>
+    </div>
+    <div>
+      <p><strong>Organización en relevo progresivo:</strong></p>
+      <table>
+        <thead>
+          <tr><th>Etapa</th><th>Responsable</th><th>Entregable clave</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Etapa A</strong></td><td>Adrián</td><td>Contrato de datos UTC, 19 folds walk-forward con embargo 24 h, 7 modelos estadísticos/baselines.</td></tr>
+          <tr><td><strong>Etapa B</strong></td><td>Ernesto</td><td>Pipeline sin fugas (<code>make_fold_dataset</code>), LightGBM local/global, LSTM, N-BEATS y escenario justo D-1 08:00 UTC.</td></tr>
+          <tr><td><strong>Etapa C</strong></td><td>Diego</td><td>LightGBM cuantílico, Pinball, CRPS, Kupiec, drift COVID-19, selección por caso, Model Card e impacto de negocio.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout-warn">
+        <strong>Pregunta central:</strong> Bajo validación temporal estricta sin fugas, ¿qué familia de modelos predice mejor cada caso operativo y sus intervalos cumplen la cobertura nominal?
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Proyecto Integrador · Forecasting de Series Temporales</span>
+    <span>Entrega: 30 de noviembre de 2026 · Rama: etapa-c-diego</span>
+  </div>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide">
+  <div class="slide-header">
+    <h1>2. Datos, Integridad por Contrato y Extensión respecto al Curso</h1>
+    <span class="slide-num">Diapositiva 2 / 12</span>
+  </div>
+  <div class="grid-2">
+    <div>
+      <h2>Panel OPSD Germany (50,401 horas en UTC)</h2>
+      <ul>
+        <li><strong>Fuente:</strong> Open Power System Data (v2020-10-06, ENTSO-E Transparency Platform), <code>2015-01-01 00:00</code> a <code>2020-09-30 23:00 UTC</code>.</li>
+        <li><strong>Huella SHA-256 verificada en tests:</strong> <code>b0aa4635...665ec</code>.</li>
+        <li><strong>Hueco documentado (Decisión D1):</strong> 24 h sin pronóstico del operador el 24-sep-2018 en DE y TransnetBW, imputado causalmente con rezago de 168 h (error 2,542 MW vs 14,712 MW de ffill 24 h).</li>
+        <li><strong>Coherencia jerárquica:</strong> Las 4 zonas TSO suman el total nacional <code>DE</code> (mediana cociente 1.000). <em>Prohibido sumar <code>DE</code> + las 4 zonas en estimaciones de impacto (doble conteo).</em></li>
+      </ul>
+      <table>
+        <thead>
+          <tr><th>Serie</th><th>Región TSO</th><th class="num">Demanda Media</th><th>Rasgo distintivo</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>DE</strong></td><td>Total Nacional</td><td class="num">55,859 MW</td><td>Suma de las 4 zonas TSO</td></tr>
+          <tr><td><strong>amprion</strong></td><td>Oeste</td><td class="num">21,116 MW</td><td>Mayor zona; pronóstico TSO muy preciso</td></tr>
+          <tr><td><strong>tennet</strong></td><td>Centro-Norte</td><td class="num">17,352 MW</td><td>ENTSO-E subestima sistemáticamente</td></tr>
+          <tr><td><strong>50hertz</strong></td><td>Este</td><td class="num">10,371 MW</td><td>Nivel subió +20.6 % entre 2015 y 2018</td></tr>
+          <tr><td><strong>transnetbw</strong></td><td>Sudoeste</td><td class="num">7,021 MW</td><td>Industrial; cae −32 % en feriados</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h2>Cinco extensiones respecto al análisis de clase</h2>
+      <table>
+        <thead>
+          <tr><th>En clase (Semana 6)</th><th>En este proyecto</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Solo carga nacional (<code>DE</code>)</td><td>Panel de <strong>4 zonas TSO + total nacional</strong> con modelo global</td></tr>
+          <tr><td>Solo pronóstico puntual</td><td><strong>Intervalos 80 % y 95 %</strong>, cobertura, violaciones sup./inf., Pinball, CRPS y Kupiec</td></tr>
+          <tr><td>Sin exógena ex-ante</td><td><code>tso_forecast</code> (publicado D-1, <strong>no es oracle</strong>) + ablación sin TSO</td></tr>
+          <tr><td>Sin benchmark externo</td><td>Comparación contra <strong>ENTSO-E</strong> en escenario principal y <strong>escenario justo</strong></td></tr>
+          <tr><td>Sin análisis de drift</td><td><strong>Concept drift real por COVID-19</strong> en mar–sep 2020 (−9.0 % en confinamiento)</td></tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <strong>Filtro anti-oracle de covariables:</strong> La generación solar y eólica observada (16 columnas) se excluye porque solo se conoce ex-post.
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Fuente: Wiese et al. (2019), Applied Energy · src/data.py</span>
+    <span>Diapositiva 2 / 12</span>
+  </div>
+</section>
+
+<!-- SLIDE 3 -->
+<section class="slide">
+  <div class="slide-header">
+    <h1>3. Validación Walk-Forward sin Fugas y Protocolo Day-Ahead</h1>
+    <span class="slide-num">Diapositiva 3 / 12</span>
+  </div>
+  <h2>Esquema congelado en <code>outputs/folds.csv</code>: 19 folds mensuales con embargo de 24 h</h2>
+  <div class="callout">
+    <code>TRAIN EXPANSIVO [desde 2015-01-01 hasta train_end]</code> &nbsp;➔&nbsp; <strong><code>EMBARGO (24 h vacías)</code></strong> &nbsp;➔&nbsp; <code>TEST [1 mes: emisiones diarias 00:00 UTC de 24 h]</code>
+  </div>
+  <div class="grid-2">
+    <div>
+      <ul>
+        <li><strong>12 folds principales (<code>main</code>, ene–dic 2019):</strong> 8,760 h por zona (43,800 filas por modelo).</li>
+        <li><strong>7 folds de drift (<code>drift</code>, mar–sep 2020):</strong> 5,136 h por zona (25,680 filas por modelo). Evalúan el impacto del COVID-19 por separado (sin mezclar ene–feb 2020).</li>
+        <li><strong>Protocolo Day-Ahead (Decisión D2):</strong> Parámetros, hiperparámetros y escaladores se ajustan <strong>una sola vez por fold</strong> en el train. En cada emisión diaria (00:00 UTC) se actualiza el estado/rezagos solo con datos observados hasta $t - 1\text{ h}$.</li>
+        <li><strong>Validación interna (<code>inner_validation_split</code>):</strong> Últimos 28 días del train para elegir órdenes, ventanas, <em>early stopping</em> y residuos conformales. <strong>El test nunca se usa para calibrar ni elegir modelos.</strong></li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <thead>
+          <tr><th>Regla Anti-Leakage (<code>src/features.py</code>)</th><th>Verificación Automática (<code>pytest</code>)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Ningún rezago menor al horizonte (24 h principal / 48 h justo)</td><td><code>test_lags_are_at_least_horizon</code></td></tr>
+          <tr><td>Alterar $y_{t_0}$ no cambia features hasta $t_0 + 23\text{ h}$ (o $+47\text{ h}$)</td><td><code>test_future_change_does_not_alter_past_features</code></td></tr>
+          <tr><td>Ventanas móviles causales (<code>shift(24)</code> antes de <code>rolling</code>)</td><td><code>test_fair_scenario_has_no_leakage</code></td></tr>
+          <tr><td>Escalado por zona (<code>zone_scale_</code>) aprendido solo en train</td><td><code>test_pipeline_fit_ignores_test_block</code></td></tr>
+          <tr><td>Contrato inmutable de 10 columnas y anidamiento 80 % ⊂ 95 %</td><td><code>test_validate_predictions_rejects_unnested_intervals</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer">
+    <span>135 tests automatizados pasando al 100 % en pytest</span>
+    <span>Diapositiva 3 / 12</span>
+  </div>
+</section>
+
+<!-- SLIDE 4 -->
+<section class="slide">
+  <div class="slide-header">
+    <h1>4. Mapa de las 4 Familias y 12 Modelos Evaluados</h1>
+    <span class="slide-num">Diapositiva 4 / 12</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Modelo</th>
+        <th>Etapa / Familia</th>
+        <th>Pronóstico Puntual ($\hat{y}$)</th>
+        <th>Construcción de Intervalos 80 % y 95 %</th>
+        <th class="num">Tiempo Total (19 folds)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>ENTSOE</strong></td>
+        <td>A · Benchmark Oficial</td>
+        <td>Pronóstico day-ahead publicado por el TSO</td>
+        <td>Cuantiles empíricos de errores en todo el train (D4)</td>
+        <td class="num">0.65 s (CPU)</td>
+      </tr>
+      <tr>
+        <td><strong>SNaive24 / SNaive168</strong></td>
+        <td>A · Baselines</td>
+        <td>Copia la demanda de hace 24 h / 168 h (1 semana)</td>
+        <td>Cuantiles empíricos de residuos en todo el train</td>
+        <td class="num">0.70 – 0.75 s (CPU)</td>
+      </tr>
+      <tr>
+        <td><strong>ETS(A,N,A)</strong></td>
+        <td>A · Espacio de Estados</td>
+        <td>Suavizado exponencial ($m=24$, ventana 365 d, D5)</td>
+        <td>Intervalo gaussiano analítico de <code>statsmodels</code></td>
+        <td class="num">95.2 s (CPU)</td>
+      </tr>
+      <tr>
+        <td><strong>ARIMA</strong></td>
+        <td>A · Espacio de Estados</td>
+        <td>AR con rezagos $[1,2,3,23,24,25,26]$ (ventana 365 d, D6)</td>
+        <td>Intervalo gaussiano de filtro de Kalman</td>
+        <td class="num">205.2 s (CPU)</td>
+      </tr>
+      <tr>
+        <td><strong>SARIMA</strong></td>
+        <td>A · Espacio de Estados</td>
+        <td>$\text{SARIMA}(1,0,1)(1,0,0)_{24}$ (ventana 365 d, D7)</td>
+        <td>Intervalo gaussiano de filtro de Kalman</td>
+        <td class="num">370.0 s (CPU)</td>
+      </tr>
+      <tr>
+        <td><strong>SARIMAX</strong></td>
+        <td>A · Estadístico con Exógena</td>
+        <td>$\text{SARIMA}(1,0,1)(1,0,0)_{24}$ + <code>tso_forecast</code> (D8)</td>
+        <td>Intervalo gaussiano nativo de espacio de estados</td>
+        <td class="num">880.8 s (CPU)</td>
+      </tr>
+      <tr>
+        <td><strong>LGBM_local</strong></td>
+        <td>B · ML Local (GBDT)</td>
+        <td>1 modelo LightGBM por zona (pérdida L1 / mediana)</td>
+        <td>Conformal sobre residuos de validación interna (28 d)</td>
+        <td class="num">150.2 s (CPU, 4x)</td>
+      </tr>
+      <tr>
+        <td><strong>LGBM_global</strong></td>
+        <td>B · ML Global (GBDT)</td>
+        <td>1 modelo global sobre las 5 series escaladas (L1)</td>
+        <td>Conformal por zona en validación interna (28 d, E6)</td>
+        <td class="num">199.7 s (CPU, 4x)</td>
+      </tr>
+      <tr>
+        <td><strong>LSTM / NBEATS</strong></td>
+        <td>B · Deep Learning Global</td>
+        <td>Ventana pasada 168 h + covariables futuras 24 h (L1)</td>
+        <td>Conformal por zona en validación interna (28 d)</td>
+        <td class="num">40.3 s / 61.7 s (GPU)</td>
+      </tr>
+      <tr>
+        <td><strong>LGBM_quantile</strong></td>
+        <td>C · Probabilístico Directo</td>
+        <td>Mediana condicional directa <strong>$P_{50}$</strong> ($\tau=0.50$)</td>
+        <td><strong>5 LightGBM globales</strong> ($\tau \in \{0.025, 0.10, 0.50, 0.90, 0.975\}$) + <code>fix_quantile_crossing</code> (6.64 % corregidos)</td>
+        <td class="num">2,328 s reloj (9,136 s CPU)</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>Nota de comparabilidad:</strong> Los tiempos en GPU (RTX 5070 Ti para DL) y CPU (4 procesos paralelos para LightGBM) se reportan con su hardware para evitar falsa comparabilidad directa.
+  </div>
+  <div class="footer">
+    <span>Esquema común validado: outputs/predictions/*.csv (15 archivos, 1,042,200 filas totales)</span>
+    <span>Diapositiva 4 / 12</span>
+  </div>
+</section>
+
+<!-- SLIDE 5 -->
+<section class="slide">
+  <div class="slide-header">
+    <h1>5. Resultados por Zona en 2019 (12 Folds Principales, Escenario Principal)</h1>
+    <span class="slide-num">Diapositiva 5 / 12</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Modelo</th>
+        <th class="num">DE (Total) MAE</th>
+        <th class="num">Amprion MAE</th>
+        <th class="num">TenneT MAE</th>
+        <th class="num">50Hertz MAE</th>
+        <th class="num">TransnetBW MAE</th>
+        <th class="num">MASE Medio (4 TSOs)</th>
+        <th class="num">MASE DE</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>LGBM_global</strong></td>
+        <td class="num best">1,036.9 MW</td>
+        <td class="num">493.0 MW</td>
+        <td class="num">443.9 MW</td>
+        <td class="num">459.3 MW</td>
+        <td class="num best">186.8 MW</td>
+        <td class="num">0.563</td>
+        <td class="num best">0.437</td>
+      </tr>
+      <tr>
+        <td><strong>LGBM_quantile (P50)</strong></td>
+        <td class="num">1,040.7 MW</td>
+        <td class="num">493.7 MW</td>
+        <td class="num">444.9 MW</td>
+        <td class="num best">457.0 MW</td>
+        <td class="num">186.9 MW</td>
+        <td class="num best">0.562</td>
+        <td class="num">0.439</td>
+      </tr>
+      <tr>
+        <td><strong>LGBM_local</strong></td>
+        <td class="num">1,141.1 MW</td>
+        <td class="num">475.2 MW</td>
+        <td class="num">460.6 MW</td>
+        <td class="num">494.6 MW</td>
+        <td class="num">194.4 MW</td>
+        <td class="num">0.582</td>
+        <td class="num">0.481</td>
+      </tr>
+      <tr>
+        <td><strong>LSTM</strong></td>
+        <td class="num">1,223.1 MW</td>
+        <td class="num">598.0 MW</td>
+        <td class="num best">440.1 MW</td>
+        <td class="num">484.5 MW</td>
+        <td class="num">248.2 MW</td>
+        <td class="num">0.632</td>
+        <td class="num">0.516</td>
+      </tr>
+      <tr>
+        <td><strong>NBEATS</strong></td>
+        <td class="num">1,440.8 MW</td>
+        <td class="num">652.1 MW</td>
+        <td class="num">505.9 MW</td>
+        <td class="num">491.1 MW</td>
+        <td class="num">260.9 MW</td>
+        <td class="num">0.679</td>
+        <td class="num">0.607</td>
+      </tr>
+      <tr>
+        <td><strong>SARIMAX</strong></td>
+        <td class="num">1,117.1 MW</td>
+        <td class="num best">424.9 MW</td>
+        <td class="num">929.8 MW</td>
+        <td class="num">594.7 MW</td>
+        <td class="num">229.7 MW</td>
+        <td class="num">0.794</td>
+        <td class="num">0.471</td>
+      </tr>
+      <tr>
+        <td><strong>ENTSOE (Operador)</strong></td>
+        <td class="num">1,989.2 MW</td>
+        <td class="num">513.1 MW</td>
+        <td class="num">1,164.1 MW</td>
+        <td class="num">1,066.9 MW</td>
+        <td class="num">316.5 MW</td>
+        <td class="num">1.129</td>
+        <td class="num">0.839</td>
+      </tr>
+      <tr>
+        <td><strong>SNaive168</strong></td>
+        <td class="num">2,558.1 MW</td>
+        <td class="num">1,075.5 MW</td>
+        <td class="num">833.1 MW</td>
+        <td class="num">757.6 MW</td>
+        <td class="num">457.2 MW</td>
+        <td class="num">1.116</td>
+        <td class="num">1.080</td>
+      </tr>
+      <tr>
+        <td><strong>ARIMA / SARIMA / ETS / SNaive24</strong></td>
+        <td class="num">3,678–4,558 MW</td>
+        <td class="num">1,391–1,669 MW</td>
+        <td class="num">1,120–1,398 MW</td>
+        <td class="num">837–1,023 MW</td>
+        <td class="num">633–760 MW</td>
+        <td class="num">1.427–1.738</td>
+        <td class="num">1.549–1.919</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>Lecciones científicas:</strong> (1) Ningún modelo univariado sin la exógena del operador supera a copiar la semana pasada (<code>SNaive168</code>). (2) El aprendizaje global (<code>LGBM_global</code> y <code>LGBM_quantile</code>) reduce el MASE a ~0.44 en <code>DE</code>. (3) En <strong>Amprion</strong> sigue ganando <code>SARIMAX</code> (424.9 MW) y en <strong>TenneT</strong> <code>LSTM</code> (440.1 MW) o <code>LGBM_global_sin_tso</code> (414.2 MW en ablación).
+  </div>
+  <div class="footer">
+    <span>Fuente: outputs/results_all_main.csv (8,760 horas evaluadas por zona en 2019)</span>
+    <span>Diapositiva 5 / 12</span>
+  </div>
+</section>
+
+<!-- SLIDE 6 -->
+<section class="slide">
+  <div class="slide-header">
+    <h1>6. Evaluación Probabilística: Cobertura 80/95 %, Sharpness y CRPS</h1>
+    <span class="slide-num">Diapositiva 6 / 12</span>
+  </div>
+  <div class="fig-box">
+    <img src="../../outputs/figures/cobertura_por_modelo_2019.png" alt="Cobertura empírica vs nominal 2019">
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Modelo (Zona DE, 2019)</th>
+        <th class="num">Cobertura 80 %</th>
+        <th class="num">Cobertura 95 %</th>
+        <th class="num">Viol. Sup. 95 %</th>
+        <th class="num">Viol. Inf. 95 %</th>
+        <th class="num">Ancho 80 % (MW)</th>
+        <th class="num">Ancho 95 % (MW)</th>
+        <th class="num">Pinball P50</th>
+        <th class="num">CRPS Aprox.*</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>LGBM_quantile</strong> (Cuantiles directos)</td>
+        <td class="num">0.696</td>
+        <td class="num">0.910</td>
+        <td class="num">5.41 % (474 h)</td>
+        <td class="num">3.58 % (314 h)</td>
+        <td class="num best">2,994.0</td>
+        <td class="num">5,477.6</td>
+        <td class="num">520.33</td>
+        <td class="num best">247.21 MW</td>
+      </tr>
+      <tr>
+        <td><strong>LGBM_global</strong> (Conformal 28 d)</td>
+        <td class="num">0.757</td>
+        <td class="num">0.905</td>
+        <td class="num">3.70 % (324 h)</td>
+        <td class="num">5.78 % (506 h)</td>
+        <td class="num">3,000.9</td>
+        <td class="num best">4,949.6</td>
+        <td class="num best">518.43</td>
+        <td class="num">247.71 MW</td>
+      </tr>
+      <tr>
+        <td><strong>SARIMAX</strong> (Gaussiano nativo)</td>
+        <td class="num best">0.839</td>
+        <td class="num best">0.956</td>
+        <td class="num best">2.75 % (241 h)</td>
+        <td class="num best">1.68 % (147 h)</td>
+        <td class="num">3,832.9</td>
+        <td class="num">5,862.0</td>
+        <td class="num">558.54</td>
+        <td class="num">255.33 MW</td>
+      </tr>
+      <tr>
+        <td><strong>LSTM</strong> (Conformal 28 d)</td>
+        <td class="num">0.769</td>
+        <td class="num">0.906</td>
+        <td class="num">4.10 % (359 h)</td>
+        <td class="num">5.26 % (461 h)</td>
+        <td class="num">3,366.7</td>
+        <td class="num">6,044.4</td>
+        <td class="num">611.56</td>
+        <td class="num">310.66 MW</td>
+      </tr>
+      <tr>
+        <td><strong>ENTSOE</strong> (Empírico train)</td>
+        <td class="num">0.746</td>
+        <td class="num">0.941</td>
+        <td class="num">4.14 % (363 h)</td>
+        <td class="num">1.78 % (156 h)</td>
+        <td class="num">4,885.2</td>
+        <td class="num">8,283.1</td>
+        <td class="num">994.62</td>
+        <td class="num">409.13 MW</td>
+      </tr>
+      <tr>
+        <td><strong>SNaive168</strong> (Empírico train)</td>
+        <td class="num">0.780</td>
+        <td class="num">0.945</td>
+        <td class="num">2.63 % (230 h)</td>
+        <td class="num">2.91 % (255 h)</td>
+        <td class="num">6,008.2</td>
+        <td class="num warn">18,027.8</td>
+        <td class="num">1,279.07</td>
+        <td class="num">732.13 MW</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="footer">
+    <span>*crps_approx = promedio de pinball loss sobre [0.025, 0.10, 0.50, 0.90, 0.975] (directos en LGBM_quantile; puntos de banda en el resto).</span>
+    <span>Diapositiva 6 / 12</span>
+  </div>
+</section>
+
+<!-- SLIDE 7 -->
+<section class="slide">
+  <div class="slide-header">
+    <h1>7. Diagnóstico de Violaciones por Hora/Día y Test POF de Kupiec</h1>
+    <span class="slide-num">Diapositiva 7 / 12</span>
+  </div>
+  <div class="fig-box">
+    <img src="../../outputs/figures/perfil_hora_error_violaciones_DE_2019.png" alt="Perfil horario de error y violaciones">
+  </div>
+  <div class="grid-2">
+    <div>
+      <h2>Dónde se concentran las violaciones superiores ($Y_t &gt; U_{95}$)</h2>
+      <ul>
+        <li><strong>Horas punta (08:00–19:59 Berlín):</strong> Las rampas matutinas (07:00–11:00) y el pico vespertino concentran las mayores tasas de violación superior.</li>
+        <li><strong>Feriados y post-feriados:</strong> El error se multiplica en feriados nacionales (MAE medio 644 MW) y 7 días después.</li>
+        <li><strong>Asimetría crítica en TenneT:</strong> El operador <code>ENTSOE</code> tiene <strong>10.89 % de violaciones superiores</strong> (954 h/año en déficit frente a 219 h esperadas). <code>LGBM_global</code> las reduce a 3.81 %.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Test de Kupiec ($\alpha = 0.05$) y límite de independencia</h2>
+      <ul>
+        <li><strong>Cobertura incondicional en 2019 ($n=8,760\text{ h}$):</strong> <code>SARIMAX</code> pasa Kupiec ($p &gt; 0.05$) en <strong>50Hertz ($p=0.256$) y TransnetBW ($p=0.300$)</strong>; <code>SNaive168</code> pasa en 4 zonas ($p \in [0.081, 0.732]$). Los modelos ML/DL y cuantílico rechazan $H_0$ ($p &lt; 0.001$) por sub-cobertura (0.86–0.92).</li>
+        <li><strong>Advertencia científica obligatoria:</strong> Kupiec POF asume ensayos Bernoulli independientes. En day-ahead se emiten bloques de 24 h con fuerte autocorrelación intradiaria; por tanto, los p-valores son <strong>diagnósticos descriptivos</strong>, no prueba de independencia condicional.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Fuente: outputs/intervals_main.csv · src/metrics.py (kupiec_test)</span>
+    <span>Diapositiva 7 / 12</span>
+  </div>
+</section>
+
+<!-- SLIDE 8 -->
+<section class="slide">
+  <div class="slide-header">
+    <h1>8. Concept Drift: Régimen Normal (2019) vs. COVID-19 (Mar–Sep 2020)</h1>
+    <span class="slide-num">Diapositiva 8 / 12</span>
+  </div>
+  <div class="fig-box">
+    <img src="../../outputs/figures/drift_covid_2019_vs_2020_DE.png" alt="Drift COVID 2019 vs 2020">
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Zona</th>
+        <th>Mejor MAE 2019</th>
+        <th>Mejor MAE COVID 2020</th>
+        <th class="num">LGBM_quantile MAE 19 ➔ 20</th>
+        <th class="num">SARIMAX MAE 19 ➔ 20</th>
+        <th class="num">LGBM_quantile Cov95 19 ➔ 20</th>
+        <th class="num">ENTSOE Viol. Inf. 95 % (2020)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>DE (Total)</strong></td>
+        <td><code>LGBM_global</code> (1,036.9)</td>
+        <td class="best"><code>SARIMAX</code> (1,011.8)</td>
+        <td class="num">1,040.7 ➔ 1,097.5 (+5.5 %)</td>
+        <td class="num best">1,117.1 ➔ 1,011.8 (−9.4 %)</td>
+        <td class="num">0.910 ➔ 0.927 (+1.7 pp)</td>
+        <td class="num warn">7.01 % (sobreestima)</td>
+      </tr>
+      <tr>
+        <td><strong>50hertz</strong></td>
+        <td><code>LGBM_quantile</code> (457.0)</td>
+        <td class="best"><code>LGBM_quantile</code> (387.7)</td>
+        <td class="num best">457.0 ➔ 387.7 (−15.2 %)</td>
+        <td class="num">594.7 ➔ 424.8 (−28.6 %)</td>
+        <td class="num">0.856 ➔ 0.906 (+5.0 pp)</td>
+        <td class="num warn">7.38 %</td>
+      </tr>
+      <tr>
+        <td><strong>amprion</strong></td>
+        <td><code>SARIMAX</code> (424.9)</td>
+        <td class="best"><code>LGBM_quantile</code> (495.3)</td>
+        <td class="num best">493.7 ➔ 495.3 (+0.3 %)</td>
+        <td class="num">424.9 ➔ 518.3 (+22.0 %)</td>
+        <td class="num">0.910 ➔ 0.903 (−0.7 pp)</td>
+        <td class="num warn">13.20 % (Cov95: 0.861)</td>
+      </tr>
+      <tr>
+        <td><strong>tennet</strong></td>
+        <td><code>LSTM</code> (440.1)</td>
+        <td class="best"><code>LGBM_global</code> (516.6)</td>
+        <td class="num">444.9 ➔ 516.6 (+16.1 %)</td>
+        <td class="num">929.8 ➔ 722.1 (−22.3 %)</td>
+        <td class="num">0.863 ➔ 0.867 (+0.4 pp)</td>
+        <td class="num">1.29 %</td>
+      </tr>
+      <tr>
+        <td><strong>transnetbw</strong></td>
+        <td><code>LGBM_global</code> (186.8)</td>
+        <td class="best"><code>LGBM_quantile</code> (177.9)</td>
+        <td class="num best">186.9 ➔ 177.9 (−4.8 %)</td>
+        <td class="num">229.7 ➔ 184.0 (−19.9 %)</td>
+        <td class="num">0.904 ➔ 0.911 (+0.7 pp)</td>
+        <td class="num">0.82 %</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>Diagnóstico de Drift (`drift_report()`):</strong> En el confinamiento (23-mar al 10-may 2020) la demanda cayó −9.0 % (−4.9 % ene–sep). El operador sobreestimó severamente en Amprion (13.2 % violaciones inferiores). <code>LGBM_quantile</code> y <code>LGBM_global</code> mantienen el menor MAE en las <strong>4 zonas TSO</strong> y mejoran su cobertura 95 %, mientras que en el agregado nacional <code>DE</code> gana <code>SARIMAX</code> (1,011.8 MW) gracias a la actualización diaria del estado de Kalman.
+  </div>
+  <div class="footer">
+    <span>Fuente: outputs/drift_report.csv (comparación limpia: 12 folds 2019 vs 7 folds mar–sep 2020)</span>
+    <span>Diapositiva 8 / 12</span>
+  </div>
+</section>
+
+<!-- SLIDE 9 -->
+<section class="slide">
+  <div class="slide-header">
+    <h1>9. Caso 6.7: Escenario de Comparación Justa frente a ENTSO-E</h1>
+    <span class="slide-num">Diapositiva 9 / 12</span>
+  </div>
+  <div class="fig-box">
+    <img src="../../outputs/figures/error_por_anticipacion.png" alt="Error por hora de anticipación">
+  </div>
+  <div class="grid-2">
+    <div>
+      <h2>Por qué se requiere el escenario justo (D-1 08:00 UTC)</h2>
+      <ul>
+        <li>En el escenario principal (emisión D 00:00 UTC), los modelos conocen la demanda hasta D-1 23:00 (anticipación 1–24 h).</li>
+        <li>El operador ENTSO-E publica su pronóstico la mañana de D-1 con datos hasta <strong>D-1 07:00 UTC (anticipación 17–40 h)</strong>.</li>
+        <li>Como muestra la curva de anticipación, la ventaja de <code>SARIMAX</code> a $h=1$ (333 MW vs 1,719 MW) proviene de conocer la última hora; al alejarse a 17–40 h, <code>SARIMAX_justo</code> se degrada drásticamente.</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th>Zona (2019, 17–40 h)</th>
+            <th class="num">ENTSOE Oficial</th>
+            <th class="num">LGBM_global_justo</th>
+            <th class="num">SARIMAX_justo</th>
+            <th class="num">Ventaja LGBM vs ENTSOE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>DE (Total)</strong></td>
+            <td class="num">1,989.2 MW</td>
+            <td class="num best">1,230.9 MW</td>
+            <td class="num">1,468.5 MW</td>
+            <td class="num best">−38.1 % (−758 MW)</td>
+          </tr>
+          <tr>
+            <td><strong>50hertz</strong></td>
+            <td class="num">1,066.9 MW</td>
+            <td class="num best">514.1 MW</td>
+            <td class="num">822.0 MW</td>
+            <td class="num best">−51.8 % (−553 MW)</td>
+          </tr>
+          <tr>
+            <td><strong>tennet</strong></td>
+            <td class="num">1,164.1 MW</td>
+            <td class="num best">516.5 MW</td>
+            <td class="num warn">1,951.5 MW</td>
+            <td class="num best">−55.6 % (−648 MW)</td>
+          </tr>
+          <tr>
+            <td><strong>transnetbw</strong></td>
+            <td class="num">316.5 MW</td>
+            <td class="num best">231.0 MW</td>
+            <td class="num">295.3 MW</td>
+            <td class="num best">−27.0 % (−86 MW)</td>
+          </tr>
+          <tr>
+            <td><strong>amprion</strong></td>
+            <td class="num">513.1 MW</td>
+            <td class="num">522.0 MW</td>
+            <td class="num best">498.5 MW</td>
+            <td class="num">+1.7 % (empate; gana SARIMAX)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Fuente exclusiva de métricas Caso 6.7: outputs/results_justo.csv y outputs/figures/error_por_anticipacion.png</span>
+    <span>Diapositiva 9 / 12</span>
+  </div>
+</section>
+
+<!-- SLIDE 10 -->
+<section class="slide">
+  <div class="slide-header">
+    <h1>10. Traducción a Impacto Económico (Escenario con Supuestos Explícitos)</h1>
+    <span class="slide-num">Diapositiva 10 / 12</span>
+  </div>
+  <div class="callout-warn">
+    <strong>Declaración Metodológica de Escenario (No equivale a ahorro financiero probado):</strong><br>
+    • <strong>Física horaria:</strong> $|e_t|\text{ MW} \times 1\text{ h} = |e_t|\text{ MWh}$ de desbalance horario.<br>
+    • <strong>Supuesto explícito de penalización asimétrica:</strong> Costo por déficit ($Y_t &gt; \hat{Y}_t$, reserva positiva) = <strong>$65\text{ €/MWh}$</strong>; Costo por exceso ($Y_t &lt; \hat{Y}_t$, generación ociosa) = <strong>$35\text{ €/MWh}$</strong> (media simétrica $50\text{ €/MWh}$).<br>
+    • <strong>Sin doble conteo:</strong> Se reporta el Total Nacional (<code>DE</code>) separado de la suma de las 4 zonas TSO.
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Métrica de Negocio / Escenario (Año 2019, 8,760 h)</th>
+        <th class="num">ENTSOE (Oficial)</th>
+        <th class="num">LGBM_global_justo (D-1 08:00)</th>
+        <th class="num">LGBM_global (D 00:00)</th>
+        <th class="num">LGBM_quantile (D 00:00)</th>
+        <th class="num">SARIMAX (D 00:00)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>MAE en DE (% sobre demanda media 55,859 MW)</strong></td>
+        <td class="num">1,989.2 MW (3.56 %)</td>
+        <td class="num">1,230.9 MW (2.20 %)</td>
+        <td class="num best">1,036.9 MW (1.86 %)</td>
+        <td class="num">1,040.7 MW (1.86 %)</td>
+        <td class="num">1,117.1 MW (2.00 %)</td>
+      </tr>
+      <tr>
+        <td><strong>Volumen anual de error en DE ($\sum |e_t|$, MWh)</strong></td>
+        <td class="num">17.43 M MWh</td>
+        <td class="num">10.78 M MWh</td>
+        <td class="num best">9.08 M MWh</td>
+        <td class="num">9.12 M MWh</td>
+        <td class="num">9.79 M MWh</td>
+      </tr>
+      <tr>
+        <td><strong>Volumen anual sumando las 4 zonas TSO (sin DE)</strong></td>
+        <td class="num">26.80 M MWh</td>
+        <td class="num">15.63 M MWh</td>
+        <td class="num">13.86 M MWh</td>
+        <td class="num best">13.86 M MWh</td>
+        <td class="num">19.09 M MWh</td>
+      </tr>
+      <tr>
+        <td><strong>Horas/año con riesgo de déficit ($Y_t &gt; P_{97.5}$ en DE)</strong></td>
+        <td class="num warn">363 h (TenneT: 954 h)</td>
+        <td class="num">310 h (TenneT: 430 h)</td>
+        <td class="num">324 h (TenneT: 334 h)</td>
+        <td class="num">474 h</td>
+        <td class="num best">241 h (Nominal: 219 h)</td>
+      </tr>
+      <tr>
+        <td><strong>Reducción ancho reserva 95 % en DE vs SNaive168 (18,028 MW)</strong></td>
+        <td class="num">8,283 MW (−54.1 %)</td>
+        <td class="num">5,719 MW (−68.3 %)</td>
+        <td class="num best">4,950 MW (−72.5 %)</td>
+        <td class="num">5,478 MW (−69.6 %)</td>
+        <td class="num">5,862 MW (−67.5 %)</td>
+      </tr>
+      <tr>
+        <td><strong>Costo bruto escenario en DE ($65\text{ € déficit} / 35\text{ € exceso}$)</strong></td>
+        <td class="num warn">~982 M€/año</td>
+        <td class="num">~533 M€/año (−449 M€)</td>
+        <td class="num best">~449 M€/año (−533 M€)</td>
+        <td class="num">~461 M€/año (−521 M€)</td>
+        <td class="num">~499 M€/año (−483 M€)</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="footer">
+    <span>Cálculos verificables sobre outputs/predictions/*.csv · Prohibido sumar DE con las 4 zonas TSO</span>
+    <span>Diapositiva 10 / 12</span>
+  </div>
+</section>
+
+<!-- SLIDE 11 -->
+<section class="slide">
+  <div class="slide-header">
+    <h1>11. Mejor Modelo según Cada Caso (Sección 6 · <code>best_by_case</code>)</h1>
+    <span class="slide-num">Diapositiva 11 / 12</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Caso</th>
+        <th>Segmento</th>
+        <th>Mejor Precisión (MAE)</th>
+        <th>Mejor Calibración (Cov 95 %)</th>
+        <th>Justificación y Regla de Decisión</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>6.1 Zona</strong></td>
+        <td><code>DE</code>, <code>transnetbw</code>, <code>tennet</code></td>
+        <td class="best"><code>LGBM_global</code> (y <code>LSTM</code> en TenneT 2019: 440.1 MW)</td>
+        <td><code>SNaive168</code> (0.952) / Op.: <code>SARIMAX</code> (0.952–0.956)</td>
+        <td>El cross-learning domina en carga agregada e industrial; en TenneT sin TSO <code>LGBM_global_sin_tso</code> baja a 414.2 MW.</td>
+      </tr>
+      <tr>
+        <td><strong>6.1 Zona</strong></td>
+        <td><code>50hertz</code> / <code>amprion</code></td>
+        <td class="best">50Hertz: <code>LGBM_quantile</code> (431.4 MW)<br>Amprion: <code>SARIMAX</code> (459.4 MW)</td>
+        <td class="best">50Hertz: <code>SNaive24</code> / <code>SARIMAX</code> (0.953)<br>Amprion: <code>SARIMAX</code> (0.954)</td>
+        <td>En 50Hertz la pérdida cuantílica directa P50 mejora la robustez; en Amprion la exógena del TSO + filtro ARMA es óptima.</td>
+      </tr>
+      <tr>
+        <td><strong>6.2 Hora</strong></td>
+        <td><strong>Punta</strong> (08–19h) vs <strong>Valle</strong></td>
+        <td class="best">Punta: <code>LGBM_global</code> (582.6 MW)<br>Valle: <code>LGBM_global</code> (473.7 MW)</td>
+        <td>Punta: <code>SNaive24</code> (0.943)<br>Valle: <code>ARIMA</code> (0.949) / <code>SARIMAX</code></td>
+        <td>Los árboles capturan la rampa no lineal de las horas laborales sin degradarse en horas nocturnas.</td>
+      </tr>
+      <tr>
+        <td><strong>6.3 Día</strong></td>
+        <td><strong>Feriado / Fin de sem. / Laborable</strong></td>
+        <td class="best">Feriado: <code>LGBM_quantile</code> (644.2 MW)<br>Fin sem.: <code>LGBM_quantile</code> (470.1 MW)<br>Laborable: <code>LGBM_global</code> (547.7 MW)</td>
+        <td>Feriado: <code>ENTSOE</code> (0.922)<br>Fin sem.: <code>LGBM_global</code> (0.949)<br>Laborable: <code>SARIMAX</code> (0.944)</td>
+        <td><code>LGBM_quantile</code> gana en días especiales (feriados y fines de semana) al estimar directamente la mediana condicional.</td>
+      </tr>
+      <tr>
+        <td><strong>6.4 Régimen</strong></td>
+        <td><strong>2019 Normal</strong> vs <strong>COVID 2020</strong></td>
+        <td class="best">2019: <code>LGBM_global</code> (523.9 MW)<br>COVID 2020 (5 series): <code>LGBM_quantile</code> (535.0 MW)<br>COVID 2020 (<code>DE</code>): <code>SARIMAX</code> (1,011.8 MW)</td>
+        <td>2019: <code>SNaive24</code> (0.950) / <code>SARIMAX</code><br>COVID 2020: <code>LSTM</code> (0.938 media; 0.952 Amprion)</td>
+        <td>En las 4 zonas TSO gana <code>LGBM_quantile</code> durante el COVID; en el total nacional <code>DE</code> gana <code>SARIMAX</code> por su actualización horaria de nivel.</td>
+      </tr>
+      <tr>
+        <td><strong>6.5 Decisión</strong></td>
+        <td><strong>Generación Base</strong> vs <strong>Reserva</strong></td>
+        <td class="best">Base ($P_{50}$ / CRPS): <code>LGBM_global</code> y <code>LGBM_quantile</code></td>
+        <td class="best">Reserva 95 %: <code>SARIMAX</code> (0.953–0.962 en 4 series)</td>
+        <td>Separar el motor puntual (LightGBM) del motor de banda de seguridad al 95 % (SARIMAX).</td>
+      </tr>
+      <tr>
+        <td><strong>6.6 Recursos</strong></td>
+        <td><strong>Bajo costo</strong> vs <strong>Sin restricción</strong></td>
+        <td class="best">Bajo costo (GPU): <code>LSTM</code> (40 s)<br>Sin restricción: <code>LGBM_global</code> (200 s CPU)</td>
+        <td>Bajo costo: <code>SNaive168</code> (0.955)<br>Sin restricción: <code>SARIMAX</code> (0.951)</td>
+        <td>En servidores CPU estándar, <code>LGBM_global</code> (3.3 min) domina en relación precisión/mantenimiento.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="footer">
+    <span>Fuente: outputs/best_by_case_final.csv</span>
+    <span>Diapositiva 11 / 12</span>
+  </div>
+</section>
+
+<!-- SLIDE 12 -->
+<section class="slide">
+  <div class="slide-header">
+    <h1>12. Límites, Monitoreo MLOps y Recomendación Final</h1>
+    <span class="slide-num">Diapositiva 12 / 12</span>
+  </div>
+  <div class="grid-2">
+    <div>
+      <h2>Recomendación Operativa frente a ENTSO-E</h2>
+      <ul>
+        <li><strong>Complementar, no descartar a ENTSO-E:</strong> Usar <code>tso_forecast</code> como predictor ex-ante dentro de <strong><code>LGBM_global</code> / <code>LGBM_quantile</code></strong> reduce el MAE en 38.1 % en <code>DE</code> en igualdad de condiciones (escenario justo).</li>
+        <li><strong>Excepción en TenneT:</strong> Desactivar <code>tso_forecast</code> y operar <strong><code>LGBM_global_sin_tso</code></strong> (MAE 414.2 MW) o <code>LSTM</code> para eliminar la subestimación crónica del operador.</li>
+        <li><strong>En Amprion y para reserva al 95 %:</strong> Mantener <strong><code>SARIMAX</code></strong> activo (cobertura 95 % de 0.953–0.962 y adaptación rápida ante shocks de nivel como COVID-19).</li>
+      </ul>
+      <h2>Límites y Trabajo Futuro</h2>
+      <ul>
+        <li>Codificar <strong>feriados regionales por población TSO</strong>.</li>
+        <li>Aplicar <strong>Conformalized Quantile Regression (CQR)</strong> con ventana de 90–365 días sobre <code>LGBM_quantile</code> para llevar su cobertura 95 % de ~0.91 a ~0.95.</li>
+        <li>Agregar <strong>reconciliación jerárquica</strong> entre las 4 zonas y <code>DE</code>.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Plan de Monitoreo MLOps (<code>reports/model_card.md</code>)</h2>
+      <table>
+        <thead>
+          <tr><th>Señal (Móvil 28 d)</th><th>Umbral Operativo*</th><th>Acción Automática / Humana</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Cobertura 80 %</strong></td>
+            <td class="warn">Fuera de [0.75, 0.85]</td>
+            <td>Recalibrar cuantiles con residuos recientes (CQR 90 d).</td>
+          </tr>
+          <tr>
+            <td><strong>Cobertura 95 %</strong></td>
+            <td class="warn">Fuera de [0.92, 0.98]</td>
+            <td>Conmutar banda de reserva a <code>SARIMAX</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Drift de MAE</strong></td>
+            <td class="warn">Deterioro &gt; 25 % vs referencia</td>
+            <td>Re-escalar <code>zone_scale_</code> con últimos 28 días y activar <code>SARIMAX</code> en <code>DE</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Violaciones Sup. 95 % en Punta</strong></td>
+            <td class="warn">&gt; 4.0 % (nom. 2.5 %)</td>
+            <td>Alerta de déficit en centro de control; auditar sesgo de <code>tso_forecast</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <em>*Reglas operativas de ingeniería asumidas (cap. 9 monografía), no umbrales regulatorios oficiales.</em>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Proyecto OPSD Germany · Etapa C Completada y Auditada</span>
+    <span>Diapositiva 12 / 12</span>
+  </div>
+</section>
+
+</body>
+</html>
+

@@ -67,6 +67,96 @@ def plot_forecast_with_interval(df, zone, model, level=0.95, ax=None, start=None
     return ax
 
 
-def plot_coverage_by_model(summary, ax=None):
-    """Cobertura empírica por modelo frente a la nominal."""
-    raise NotImplementedError("Etapa 3 — Diego (C)")
+def plot_coverage_by_model(summary, ax=None, levels=(0.80, 0.95)):
+    """Cobertura empírica por modelo frente a la nominal (80 % y 95 %).
+
+    * ``summary``: DataFrame devuelto por ``metrics.summarize`` o ``probabilistic.evaluate_intervals``
+      (o DataFrame de predicciones crudas que contenga ``y, lower_80, upper_80, lower_95, upper_95``).
+    * Muestra barras agrupadas por modelo con la cobertura empírica media al 80 % y 95 %,
+      líneas horizontales punteadas en los niveles nominales 0.80 y 0.95 y la banda de
+      tolerancia operativa [0.75, 0.85] al 80 %.
+    * Devuelve el ``Axes`` de matplotlib.
+    """
+    import numpy as np
+
+    df = summary.copy()
+    if "coverage_80" not in df.columns or "coverage_95" not in df.columns:
+        rows = []
+        for model, g in df.groupby("model", sort=True):
+            rows.append(
+                {
+                    "model": model,
+                    "coverage_80": coverage(g["y"], g["lower_80"], g["upper_80"]),
+                    "coverage_95": coverage(g["y"], g["lower_95"], g["upper_95"]),
+                }
+            )
+        agg = pd.DataFrame(rows)
+    else:
+        agg = (
+            df.groupby("model", as_index=False)[["coverage_80", "coverage_95"]]
+            .mean()
+        )
+
+    agg["gap_95"] = (agg["coverage_95"] - 0.95).abs()
+    agg = agg.sort_values(["gap_95", "model"]).reset_index(drop=True)
+
+    if ax is None:
+        _, ax = plt.subplots(figsize=(11, 4.8))
+
+    x = np.arange(len(agg))
+    width = 0.36
+
+    bars80 = ax.bar(
+        x - width / 2,
+        agg["coverage_80"],
+        width,
+        color="#4c78a8",
+        alpha=0.88,
+        label="Cobertura empírica 80 %",
+    )
+    bars95 = ax.bar(
+        x + width / 2,
+        agg["coverage_95"],
+        width,
+        color="#f58518",
+        alpha=0.88,
+        label="Cobertura empírica 95 %",
+    )
+
+    if 0.80 in levels:
+        ax.axhline(0.80, color="#2b5c8f", linestyle="--", lw=1.3, label="Nominal 80 % (0.80)")
+        ax.axhspan(0.75, 0.85, color="#4c78a8", alpha=0.08, label="Banda operativa 80 % [0.75–0.85]")
+    if 0.95 in levels:
+        ax.axhline(0.95, color="#c05c00", linestyle="--", lw=1.3, label="Nominal 95 % (0.95)")
+
+    for bar in bars80:
+        h = bar.get_height()
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            h + 0.008,
+            f"{h:.2f}",
+            ha="center",
+            va="bottom",
+            fontsize=7.5,
+            color="#1f3b5c",
+        )
+    for bar in bars95:
+        h = bar.get_height()
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            h + 0.008,
+            f"{h:.2f}",
+            ha="center",
+            va="bottom",
+            fontsize=7.5,
+            color="#7a3a00",
+        )
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(agg["model"], rotation=25, ha="right", fontsize=9)
+    ax.set_ylim(0.55, 1.04)
+    ax.set_ylabel("Proporción de cobertura")
+    ax.set_title("Cobertura empírica frente a cobertura nominal (80 % y 95 %) por modelo", fontsize=11)
+    ax.legend(loc="lower right", fontsize=8, ncol=2, frameon=True)
+    ax.grid(axis="y", alpha=0.3)
+    return ax
