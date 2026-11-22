@@ -32,7 +32,7 @@ Pronosticamos la demanda de las cuatro zonas de transmisión y del total naciona
 
 ### 2.x Variables disponibles de antemano
 
-No toda columna con datos se puede usar. La pregunta que filtra cada variable es si se **conoce en el momento de emitir el pronóstico**, a las 00:00 UTC del día anterior. Si no se conoce y la usamos igual, el modelo aprende con información del futuro (un escenario *oracle*) y su error en el backtest no se repite en la operación real.
+No toda columna con datos se puede usar. La pregunta que filtra cada variable es si se **conoce en el momento de emitir el pronóstico**: el día D a las 00:00 UTC en el escenario principal, o el día anterior a las 08:00 UTC en el escenario de comparación justa frente al operador. Si no se conoce y la usamos igual, el modelo aprende con información del futuro (un escenario *oracle*) y su error en el backtest no se repite en la operación real.
 
 | Variable | ¿Se conoce al pronosticar? | Uso | Evidencia en el CSV |
 |---|---|---|---|
@@ -57,7 +57,7 @@ El análisis exploratorio (notebook 01) dejó cinco hallazgos que orientan todo 
 4. **El COVID-19 produjo un cambio de nivel abrupto y desigual.** Entre el 23 de marzo y el 10 de mayo de 2020 la demanda nacional cayó 9.0 % frente a 2019. Las zonas industriales cayeron cerca del doble que 50Hertz (−5.3 %), y el operador sobreestimó la demanda entre 1.3 y 1.9 GW de marzo a mayo.
 5. **Hay un piso de error razonable.** El residuo de la descomposición es alrededor del 3.5 % de la demanda. Un error de backtest muy por debajo de ese nivel nos haría sospechar de una fuga de información.
 
-> **Nota para el grupo.** El análisis corrige tres datos de `PROYECTO.md`: los nulos están en el pronóstico del operador y no en la demanda; la caída de 2020 es de 4.9 % si se comparan los mismos meses (enero a septiembre), no 5.3 %; y las razones pico/valle y laborable/domingo son 1.47 y 1.28 con hora local de Berlín (el documento dice 1.46 y 1.30).
+> **Nota.** La caída de 9.0 % mide el peor momento (el confinamiento); en el acumulado de enero a septiembre la caída es de 4.9 %. Conviene reportar ambas: la primera es el impacto máximo y la segunda el efecto promedio.
 
 ---
 
@@ -143,4 +143,6 @@ No es parte de lo asignado a Adrián, pero puede servir a Diego para redactar. T
 | SARIMA | 1.56 | 0.903 | 8,424 | 1.39 |
 | SNaive24 | 1.78 | 0.950 | 12,878 | 1.51 |
 
-En una frase: ningún modelo que solo mira la propia serie le gana a copiar la semana pasada, y el que combina la serie con el pronóstico del operador le gana a todos. Frente al operador, el SARIMAX reduce el error entre 17 % (Amprion) y 44 % (DE y 50Hertz). La excepción es TenneT, donde gana el Seasonal Naive 168 porque el pronóstico del operador viene sesgado.
+En una frase: dentro de la etapa A, ningún modelo que solo mira la propia serie le gana a copiar la semana pasada, y el que combina la serie con el pronóstico del operador (SARIMAX) es el mejor en cuatro de las cinco zonas. La excepción es TenneT, donde gana el Seasonal Naive 168 porque el pronóstico del operador viene sesgado.
+
+**Cuidado al compararlo con el operador.** En el escenario principal el SARIMAX reduce el error de ENTSO-E entre 17 % (Amprion) y 44 % (DE y 50Hertz), pero emite a las 00:00 UTC con la demanda hasta las 23:00, unas 14 horas más de información que el operador al publicar. En el escenario de comparación justa (emisión el día anterior a las 08:00 UTC, `outputs/results_justo.csv`) la ventaja se reduce a 26 % en DE, 23 % en 50Hertz, 7 % en TransnetBW y 3 % en Amprion, y en TenneT el SARIMAX queda 68 % peor que el operador. Además, en la etapa B el LightGBM global supera al SARIMAX en cuatro de las cinco zonas (ver `reports/borrador_informe_ernesto.md`).
