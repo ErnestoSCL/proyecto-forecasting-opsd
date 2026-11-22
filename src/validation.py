@@ -87,6 +87,17 @@ def forecast_origins(fold, horizon=HORIZON):
     return pd.date_range(fold["test_start"], fold["test_end"], freq=f"{horizon}h")
 
 
+# Escenario de comparación justa frente a ENTSO-E (PROYECTO.md, sección 5): el operador publica
+# su pronóstico la mañana del día anterior; se emite el día D-1 a las 08:00 UTC con datos hasta
+# las 07:00 UTC y se pronostica el mismo día D (anticipación de 17 a 40 h).
+FAIR_GAP = 16  # horas entre la emisión (D-1 08:00 UTC) y el inicio del día D
+
+
+def fair_emissions(fold, horizon=HORIZON, gap=FAIR_GAP):
+    """Momentos de emisión del escenario justo: ``forecast_origins(fold) - gap`` horas."""
+    return forecast_origins(fold, horizon) - pd.Timedelta(hours=gap)
+
+
 def split_panel(panel, fold):
     """Corta un panel long (``zone, ds, ...``) en ``(train, test)`` según el fold.
 
