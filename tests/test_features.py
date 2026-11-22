@@ -74,3 +74,48 @@ def test_pipeline_fit_ignores_test_block():
     x1, _ = p1.transform(panel)
     x2, _ = p2.transform(panel)
     pd.testing.assert_frame_equal(x1, x2)
+
+
+# --- Etapa B: pasos sin estado -------------------------------------------------
+
+def test_lags_for_scenarios():
+    assert features.lags_for(24) == [24, 48, 168]
+    assert features.lags_for(48) == [48, 72, 168]
+
+
+def test_holiday_uses_berlin_local_date():
+    ds = pd.date_range("2019-12-20", "2019-12-28", freq="h", tz="UTC")
+    panel = pd.DataFrame({"zone": "DE", "ds": ds, "y": 1.0, "tso_forecast": 1.0})
+    out = features.build_features(panel)
+    row = out[out["ds"] == pd.Timestamp("2019-12-24 23:00", tz="UTC")]
+    assert row["is_holiday"].item() == 1
+    row = out[out["ds"] == pd.Timestamp("2019-12-24 22:00", tz="UTC")]
+    assert row["is_holiday"].item() == 0
+
+
+def test_fair_scenario_has_no_leakage():
+    panel = _toy_panel()
+    t0 = panel["ds"].iloc[24 * 20]
+    altered = panel.copy()
+    altered.loc[altered["ds"] == t0, "y"] += 1e6
+    a = features.build_features(panel, min_lag=48)
+    b = features.build_features(altered, min_lag=48)
+    cols = [c for c in a.columns if c not in ("y", "zone", "ds")]
+    mask = a["ds"] <= t0 + pd.Timedelta(hours=47)
+    pd.testing.assert_frame_equal(
+        a.loc[mask, cols].reset_index(drop=True),
+        b.loc[mask, cols].reset_index(drop=True),
+    )
+
+
+def test_without_tso_has_no_operator_columns():
+    out = features.build_features(_toy_panel(), use_tso=False)
+    assert not [c for c in out.columns if c.startswith("tso")]
+
+
+def test_build_features_keeps_rows_and_order():
+    panel = _toy_panel()
+    out = features.build_features(panel)
+    assert len(out) == len(panel)
+    assert list(out[["zone", "ds"]].itertuples(index=False)) == sorted(
+        panel[["zone", "ds"]].itertuples(index=False))
