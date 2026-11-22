@@ -72,6 +72,16 @@ Todos tus modelos deben entregar `lower_80`, `upper_80`, `lower_95`, `upper_95`.
 - [ ] Gráfico con banda e intervalos para cada modelo en la misma zona y fold que usó Adrián.
 - [ ] Tabla comparativa completa: modelos de Adrián más los tuyos, con MAE, MASE, cobertura, violaciones y tiempo de entrenamiento.
 
+## 6b. Escenario de comparación justa frente al operador
+
+Surgió en la revisión de la etapa A: con origen a las 00:00 UTC los modelos usan unas 14 horas de datos que ENTSO-E no tenía al publicar su pronóstico. Detalle en la sección 5 de `PROYECTO.md`.
+
+- [ ] En `src/validation.py`, una función para los orígenes del escenario justo: emisión el día D-1 a las 08:00 UTC, último dato observado D-1 07:00 UTC, pronóstico de las 24 horas del día D (anticipación de 17 a 40 h).
+- [ ] SARIMAX en el escenario justo: reutilizar `sarimax_fold` de Adrián con la predicción dinámica iniciada en D-1 08:00 y quedarse con las horas del día D.
+- [ ] Tu mejor modelo de ML en el escenario justo, con lag mínimo de 48 h (en este escenario un lag de 24 h filtra datos aún no observados). Agregar un test que lo verifique.
+- [ ] Guardar las predicciones con nombre propio (por ejemplo `SARIMAX_justo.csv`, `LGBM_global_justo.csv`) en el mismo formato común.
+- [ ] Tabla del escenario justo: ENTSO-E, SNaive168, SARIMAX y tu mejor modelo, con MAE, cobertura y violaciones por zona.
+
 ## 7. Informe
 
 - [ ] Redactar en un borrador markdown que Diego integre: la parte de ML/DL de la sección 3 (Método), incluido el pipeline sin fugas, y notas para los casos de la sección 6 donde tus modelos ganen o pierdan.
@@ -82,5 +92,6 @@ Todos tus modelos deben entregar `lower_80`, `upper_80`, `lower_95`, `upper_95`.
 - [ ] Predicciones guardadas con `save_predictions()`: LGBM_local, LGBM_global, LSTM, NBEATS.
 - [ ] Notebook 03 ejecutado de principio a fin.
 - [ ] Tabla comparativa completa.
+- [ ] Predicciones y tabla del escenario de comparación justa.
 - [ ] Notas breves de qué funcionó, qué no y por qué.
 - [ ] Rama `etapa-b-ernesto` integrada a `main` y tests pasando.

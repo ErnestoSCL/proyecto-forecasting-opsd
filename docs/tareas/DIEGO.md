@@ -54,7 +54,7 @@ El profesor pidió: resumen, métricas, gráficos y argumentar cuál es el mejor
 - [ ] 3. Método.
 - [ ] 4. Métricas generales: todos los modelos, también los que pierden, con `summarize()`.
 - [ ] 5. Gráficos: banda con violaciones, cobertura contra nominal, error por hora, 2019 frente a 2020.
-- [ ] 6. Mejor modelo según cada caso, con `best_by_case()`: por zona, tipo de hora, tipo de día, normal frente a COVID, tipo de decisión, recursos disponibles y frente a ENTSO-E. Cada caso con métrica, gráfico y argumento de 3–4 líneas.
+- [ ] 6. Mejor modelo según cada caso, con `best_by_case()`: por zona, tipo de hora, tipo de día, normal frente a COVID, tipo de decisión, recursos disponibles y frente a ENTSO-E. Cada caso con métrica, gráfico y argumento de 3–4 líneas. El caso 6.7 (frente a ENTSO-E) se argumenta con el escenario de comparación justa de Ernesto, no con el principal; mostrar además el error por hora de anticipación para explicar la diferencia.
 - [ ] 7. Recomendación final: tabla caso, modelo, por qué, riesgo.
 - [ ] 8. Alcance y límites: nivel de análisis, qué se puede afirmar y qué no, pendientes.
 - [ ] 9. Ética, reproducibilidad y declaración del uso de IA.

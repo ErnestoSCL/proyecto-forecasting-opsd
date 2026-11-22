@@ -88,10 +88,10 @@ Las cuatro zonas suman el total nacional (mediana del cociente 1.000). Los nombr
 
 ### Hechos verificados para el informe
 
-- El pronóstico oficial de ENTSO-E para el total nacional tiene un MAE de 1,686 MW (MAPE 3.05 %) y sobrepronostica en promedio 699 MW.
+- El pronóstico oficial de ENTSO-E para el total nacional tiene un MAE de 1,686 MW (MAPE 3.05 %) y subpronostica en promedio 699 MW: la demanda real queda por encima de su pronóstico.
 - Un Seasonal Naive de 168 horas tiene un MAE de 2,367 MW sobre la serie completa.
-- El pico diario es 1.46 veces el valle; un día laborable consume 1.30 veces lo que un domingo.
-- Entre el 23 de marzo y el 10 de mayo de 2020 la demanda fue 9.0 % menor que en el mismo periodo de 2019. La media anual pasó de 55,990 MW (2019) a 53,048 MW (2020).
+- Con la hora local de Berlín, el pico diario es 1.47 veces el valle y un día laborable consume 1.28 veces lo que un domingo.
+- Efecto del COVID-19 en 2020 frente a 2019: en el confinamiento (23 de marzo al 10 de mayo) la demanda fue 9.0 % menor; en el acumulado de enero a septiembre, 4.9 % menor. La primera cifra mide el impacto máximo y la segunda el efecto promedio.
 
 ### Matriz de disponibilidad de covariables
 
@@ -109,7 +109,7 @@ Las cuatro zonas suman el total nacional (mediana del cociente 1.000). Los nombr
 ### Cuidados conocidos
 
 - Usar `ds_utc` como índice. La columna CET/CEST duplica y salta horas por el horario de verano; solo sirve para derivar features de calendario local.
-- Hay unos 25 nulos en las series objetivo. Se imputan con forward-fill causal dentro de cada fold, nunca con interpolación bilateral.
+- Los nulos (unos 25) están en el pronóstico del operador (`*_load_forecast_*`), no en la demanda real: la serie nacional tiene un solo nulo. Se imputan de forma causal dentro de cada fold (misma hora de la semana anterior, luego forward-fill de hasta 24 h y, si falta, la mediana del train), nunca con interpolación bilateral.
 
 ---
 
@@ -118,6 +118,27 @@ Las cuatro zonas suman el total nacional (mediana del cociente 1.000). Los nombr
 ### Horizonte
 
 Pronóstico **day-ahead**: cada día a las 00:00 UTC se emiten las 24 horas siguientes usando solo información disponible hasta ese momento. Es el mismo horizonte que el pronóstico del operador, lo que permite compararlos directamente.
+
+### Escenario de comparación justa frente al operador
+
+El origen de las 00:00 UTC usa la demanda real hasta las 23:00 del día anterior. El pronóstico day-ahead de ENTSO-E, en cambio, se publica la mañana del día anterior, antes del cierre del mercado diario (12:00 CET). Comparar ambos en esas condiciones favorece a nuestros modelos: en la revisión de la etapa A, el SARIMAX tuvo un MAE de 333 MW a 1 hora del origen frente a 1,719 MW del operador, y la brecha se reduce a medida que el horizonte se aleja.
+
+Para la comparación con ENTSO-E se agrega un segundo escenario:
+
+| | Escenario principal | Escenario justo |
+|---|---|---|
+| Emisión | Día D a las 00:00 UTC | Día D-1 a las 08:00 UTC |
+| Último dato observado | D-1 23:00 UTC | D-1 07:00 UTC |
+| Horas pronosticadas | D 00:00 a 23:00 UTC | D 00:00 a 23:00 UTC (las mismas) |
+| Anticipación | 1 a 24 h | 17 a 40 h |
+| Uso | Comparar los modelos entre sí | Comparar contra ENTSO-E (caso 6.7) |
+
+Reglas del escenario justo:
+
+- Se evalúan las mismas horas y los mismos folds; solo cambia la información disponible.
+- Ninguna feature puede usar datos posteriores a D-1 07:00 UTC. Para los modelos con lags, el lag mínimo pasa de 24 h a 48 h (un lag de 24 h para las 10:00 de D apunta a las 10:00 de D-1, que todavía no se conoce).
+- Modelos mínimos: ENTSO-E, Seasonal Naive 168 (no cambia, su lag de 168 h ya es suficiente), SARIMAX y el mejor modelo de ML.
+- Limitación a declarar: el pronóstico de ENTSO-E se define sobre el día local (CET/CEST) y aquí se evalúa sobre el día UTC; la diferencia es de 1 a 2 horas en los bordes del día.
 
 ### Validación walk-forward
 
@@ -289,7 +310,7 @@ El notebook `05_informe_final.ipynb` sigue la indicación del profesor (resumen,
 | 6.4 Normal frente a cambio de régimen | 2019 frente al COVID de 2020 |
 | 6.5 Por tipo de decisión | P50 para generación base frente a intervalo para dimensionar reserva |
 | 6.6 Por recursos disponibles | Precisión frente a tiempo de entrenamiento y mantenimiento |
-| 6.7 Frente al operador | ¿Reemplazar, complementar o mantener el pronóstico de ENTSO-E? |
+| 6.7 Frente al operador | ¿Reemplazar, complementar o mantener el pronóstico de ENTSO-E? Se responde con el escenario justo (sección 5), no con el principal |
 
 ### Apartado final
 
