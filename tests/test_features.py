@@ -119,3 +119,53 @@ def test_build_features_keeps_rows_and_order():
     assert len(out) == len(panel)
     assert list(out[["zone", "ds"]].itertuples(index=False)) == sorted(
         panel[["zone", "ds"]].itertuples(index=False))
+
+
+# --- Etapa B: pipeline con estado ------------------------------------------------
+
+def test_inverse_transform_uses_each_zone_scale():
+    pipe = features.FeaturePipeline().fit(_toy_panel())
+    out = pipe.inverse_transform_target(np.array([1.0, 1.0]), ["50hertz", "amprion"])
+    assert out[0] == pytest.approx(pipe.zone_scale_["50hertz"])
+    assert out[1] == pytest.approx(pipe.zone_scale_["amprion"])
+    assert pipe.zone_scale_["amprion"] > pipe.zone_scale_["50hertz"]
+
+
+def test_transform_scales_mw_columns_and_keeps_zone_index():
+    panel = _toy_panel()
+    pipe = features.FeaturePipeline().fit(panel)
+    X, y = pipe.transform(panel)
+    assert list(X.index.names) == ["zone", "ds"]
+    assert X["zone"].dtype.name == "category"
+    assert not X.drop(columns="zone").isna().any().any()
+    raw = features.build_features(panel).set_index(["zone", "ds"]).loc[y.index]
+    scale = pipe.zone_scale_["amprion"]
+    first_amprion = y.loc["amprion"].index[0]
+    assert y.loc[("amprion", first_amprion)] == pytest.approx(raw.loc[("amprion", first_amprion), "y"] / scale)
+    assert X.loc[("amprion", first_amprion), "lag_24"] == pytest.approx(
+        raw.loc[("amprion", first_amprion), "lag_24"] / scale)
+
+
+def test_make_fold_dataset_on_real_fold_has_no_nan_and_full_test():
+    from src.data import build_panel
+    from src.validation import load_folds
+
+    panel = build_panel()
+    fold = next(f for f in load_folds() if f["fold"] == "2019-01")
+    Xtr, ytr, Xte, yte, pipe = features.make_fold_dataset(panel, fold)
+    assert not Xte.drop(columns="zone").isna().any().any()
+    assert len(Xte) == 31 * 24 * 5
+    assert Xtr.index.get_level_values("ds").max() <= fold["train_end"]
+    assert Xte.index.get_level_values("ds").min() == fold["test_start"]
+
+
+def test_make_fold_dataset_imputes_missing_operator_forecast():
+    """El 2018-09-24 falta el pronóstico del operador en TransnetBW (decisión D1)."""
+    from src.data import build_panel
+    from src.validation import load_folds
+
+    panel = build_panel()
+    fold = next(f for f in load_folds() if f["fold"] == "2019-01")
+    Xtr, *_ = features.make_fold_dataset(panel, fold)
+    day = Xtr.xs("transnetbw", level="zone").loc["2018-09-24"]
+    assert len(day) == 24 and not day["tso_forecast"].isna().any()

@@ -110,27 +110,74 @@ def build_features(panel, min_lag=24, use_tso=True):
 
 # --- Pipeline con estado ----------------------------------------------------
 
+def _is_mw_column(col):
+    """Columnas en MW que se escalan por zona (las de calendario no)."""
+    return col == "y" or col.startswith(("lag_", "roll", "tso_"))
+
+
 class FeaturePipeline:
-    """Ajusta los pasos con estado solo con train y los aplica a cualquier bloque."""
+    """Ajusta los pasos con estado solo con train y los aplica a cualquier bloque.
+
+    Estado aprendido en ``fit``:
+
+    * ``zone_scale_``: media de ``y`` por zona en el train. Todas las columnas en MW se dividen
+      por la escala de su zona, así las 5 series quedan en la misma escala (modelo global).
+    * ``feature_columns_``: columnas de features (sin ``zone, ds, y``).
+    """
+
+    def __init__(self, min_lag=24, use_tso=True):
+        self.min_lag = min_lag
+        self.use_tso = use_tso
 
     def fit(self, train_df):
-        """Aprende escalas por zona y valores de imputación usando solo ``train_df``."""
-        raise NotImplementedError("Etapa 2 — Ernesto (B)")
+        """Aprende escalas por zona usando solo ``train_df`` (panel long ``zone, ds, y, ...``)."""
+        self.zone_scale_ = {z: float(g.mean()) for z, g in train_df.groupby("zone")["y"]}
+        sample = build_features(train_df.head(1), self.min_lag, self.use_tso)  # solo para los nombres
+        self.feature_columns_ = [c for c in sample.columns if c not in ("zone", "ds", "y")]
+        return self
 
     def transform(self, df):
-        """Devuelve ``X`` (features) e ``y`` aplicando lo aprendido en ``fit``."""
-        raise NotImplementedError("Etapa 2 — Ernesto (B)")
+        """Devuelve ``X`` (features) e ``y`` aplicando lo aprendido en ``fit``.
+
+        ``X``: índice ``(zone, ds)``, columnas ``feature_columns_ + ["zone"]`` con ``zone``
+        categórica. Se descartan las filas sin historia suficiente (NaN en alguna feature).
+        """
+        from .schema import ZONES
+
+        feats = build_features(df, self.min_lag, self.use_tso)
+        scale = feats["zone"].map(self.zone_scale_).to_numpy()
+        for col in ["y"] + self.feature_columns_:
+            if _is_mw_column(col):
+                feats[col] = feats[col] / scale
+        feats = feats.dropna(subset=self.feature_columns_)
+        feats = feats.set_index(["zone", "ds"], drop=False)
+        feats.index.names = ["zone", "ds"]
+        X = feats[self.feature_columns_].copy()
+        X["zone"] = pd.Categorical(feats["zone"].to_numpy(), categories=ZONES)
+        return X, feats["y"].rename("y").reset_index(drop=True).set_axis(X.index)
 
     def inverse_transform_target(self, y_scaled, zones):
         """Devuelve el pronóstico a MW deshaciendo el escalado por zona."""
-        raise NotImplementedError("Etapa 2 — Ernesto (B)")
+        scale = np.array([self.zone_scale_[z] for z in zones], dtype=float)
+        return np.asarray(y_scaled, dtype=float) * scale
 
 
-def make_fold_dataset(panel, fold):
+def make_fold_dataset(panel, fold, min_lag=24, use_tso=True):
     """Punto de entrada único para ML y DL.
 
     Usa los límites del fold de ``src.validation`` (train_end, test_start, test_end),
     descarta el embargo, ajusta ``FeaturePipeline`` con el train y devuelve
     ``X_train, y_train, X_test, y_test, pipeline``.
+
+    Antes imputa de forma causal con la mediana del train del fold (decisión D1 de la etapa A).
     """
-    raise NotImplementedError("Etapa 2 — Ernesto (B)")
+    from .data import impute_panel
+
+    imputed = impute_panel(panel, fold["train_end"], seasonal_lag=168)
+    imputed = imputed[imputed["ds"] <= fold["test_end"]]
+    pipe = FeaturePipeline(min_lag, use_tso).fit(imputed[imputed["ds"] <= fold["train_end"]])
+    X, y = pipe.transform(imputed)
+    ds = X.index.get_level_values("ds")
+    train = ds <= fold["train_end"]
+    test = (ds >= fold["test_start"]) & (ds <= fold["test_end"])
+    return X[train], y[train], X[test], y[test], pipe
