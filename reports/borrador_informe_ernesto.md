@@ -35,3 +35,19 @@ Todos usan pérdida L1 y eligen cuándo detenerse con los últimos 28 días del 
 | 6.7 Frente al operador | En el escenario justo, LightGBM global le gana a ENTSO-E en 4 de 5 zonas (DE 1,231 frente a 1,989) y empata en Amprion (522 frente a 513). El SARIMAX pierde la ventaja (DE 1,469; TenneT 1,951, peor que el operador): su resultado principal dependía de conocer la última hora. |
 
 **Ablación (para 6.7 y 6.1).** Sin el pronóstico del operador, LightGBM global empeora en DE (+10 %) y Amprion (+12 %), casi no cambia en 50Hertz y TransnetBW, y mejora en TenneT (444 → 414): el pronóstico del operador en TenneT está sesgado.
+
+---
+
+## Para la sección 8 · Alcance y límites (parte de ML y DL)
+
+Lo que los resultados de la etapa B permiten afirmar y lo que no:
+
+* **Intervalos algo angostos.** Los intervalos conformales de LightGBM, LSTM y N-BEATS cubren entre 0.90 y 0.93 con un nominal de 95 % (0.72–0.77 al 80 %). Se calibraron con los 28 días de validación interna. No se ajustó ese bloque mirando la cobertura del test, porque eso habría sido elegir con el test. En cambio, los intervalos del SARIMAX cubren 0.95–0.96, salvo en TenneT (0.89).
+* **El deep learning no se reentrena con todo el train.** LSTM y N-BEATS usan el modelo ajustado antes de la validación interna, por costo. Esto puede desfavorecerlos un poco frente a LightGBM, que sí se reajusta.
+* **Residuos de calibración de LightGBM.** Vienen del modelo ajustado antes del reajuste final, así que calibran una versión algo más débil que la usada en el test.
+* **Solo feriados nacionales.** Los regionales no se usaron porque los límites de las zonas de transmisión no coinciden con los de los estados. Los feriados siguen siendo el caso con más error (MAE 650 MW agregando zonas).
+* **Una elección miró el test.** El modelo usado en la ablación y en el escenario justo (LightGBM global) se eligió entre las dos variantes de LightGBM por su error en 2019. Los parámetros e hiperparámetros, en cambio, se eligieron solo con la validación interna.
+* **Hiperparámetros sin búsqueda.** LightGBM usa una receta fija con *early stopping*; una búsqueda más amplia podría mejorar algo los resultados.
+* **Tiempos no estrictamente comparables.** LSTM y N-BEATS se entrenaron en GPU y LightGBM en CPU con 4 folds en paralelo. Los tiempos sirven como orden de magnitud, no como comparación exacta.
+* **Escenario justo aproximado.** Supone que el operador publica antes de las 08:00 UTC del día anterior. Además, el pronóstico de ENTSO-E se define sobre el día local de Alemania y aquí se evalúa sobre el día UTC (1 a 2 horas de diferencia en los bordes del día).
+* **Validez.** Los resultados valen para OPSD Alemania entre 2019 y septiembre de 2020 y para este protocolo. Son asociativos, no causales: la importancia de features no indica qué causa la demanda.
