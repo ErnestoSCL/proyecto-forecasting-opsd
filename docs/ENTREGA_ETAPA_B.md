@@ -62,6 +62,6 @@ jupyter lab                  # notebooks 01, 02 y 03
 * **Funcionó:** el modelo global (más datos, misma escala), el pronóstico del operador como feature (salvo en TenneT) y el rezago de 168 h.
 * **No funcionó:** LSTM y N-BEATS no superan al LightGBM global (salvo la LSTM en TenneT, por 4 MW), aunque con GPU son los más baratos de entrenar.
 * **Sorpresa:** sin el pronóstico del operador, LightGBM mejora en TenneT (444 → 414).
-* **Pendiente:** feriados regionales y búsqueda de hiperparámetros (se usó una receta fija con *early stopping*).
+* **Pendiente:** marcar los feriados regionales (hoy se tratan como días normales) y búsqueda de hiperparámetros (se usó una receta fija con *early stopping*).
 
 — Ernesto

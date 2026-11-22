@@ -19,7 +19,7 @@ Decisiones de features y modelado de la etapa 2, con su evidencia. Sirve para el
 
 **Evidencia.** Importancia por ganancia en el fold 2019-12: `tso_forecast` 44 %, `lag_168` 15 %, `lag_24` 6 %, error del operador 4 %. Por permutación: `tso_forecast`, `lag_24`, `dow_sin` y luego `lag_168` (`outputs/feature_importance.csv`).
 
-**Límite.** Solo feriados nacionales: los regionales (por estado) no se asignaron a zonas de transmisión porque sus límites no coinciden con los de los estados.
+**Límite.** Solo se marcaron como feriado los nacionales (`is_holiday = 1`). Todos los días se usan; los feriados regionales (por estado) quedan con `is_holiday = 0`, como días normales, porque los límites de las zonas de transmisión no coinciden con los de los estados.
 
 ---
 
