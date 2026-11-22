@@ -72,3 +72,18 @@ def test_dl_fold_contract_small(arch, name):
     assert len(preds) == 31 * 24 * 5
     assert not preds[["y_hat", "lower_95", "upper_95"]].isna().any().any()
     assert set(preds["model"]) == {name} and len(times) == 5
+
+
+def test_dl_fold_times_add_up_to_the_fold_time():
+    import time
+
+    from src.data import build_panel
+    from src.validation import load_folds
+
+    panel = build_panel()
+    panel = panel[panel["ds"] >= pd.Timestamp("2018-01-01", tz="UTC")]
+    fold = next(f for f in load_folds() if f["fold"] == "2019-01")
+    t0 = time.perf_counter()
+    _, times = dl_fold(panel, fold, arch="lstm", model_name="LSTM", epochs=2)
+    wall = time.perf_counter() - t0
+    assert sum(t["seconds"] for t in times) <= wall

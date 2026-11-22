@@ -45,7 +45,7 @@ jupyter lab                  # notebooks 01, 02 y 03
 | TransnetBW | 230 | **187** | 248 | 261 | 316 | 231 |
 | TenneT | 930 | 444 | **440** | 506 | 1,164 | 516 |
 
-**En una frase:** LightGBM global es el nuevo mejor modelo en DE, 50Hertz y TransnetBW, empata con la LSTM en TenneT y, en igualdad de información, le gana al operador en 4 de 5 zonas (empata en Amprion). El deep learning no mejora a LightGBM.
+**En una frase:** LightGBM global es el nuevo mejor modelo en DE, 50Hertz y TransnetBW, queda apenas detrás de la LSTM en TenneT (444 frente a 440) y, en igualdad de información, le gana al operador en 4 de 5 zonas (empata en Amprion). El deep learning no mejora al LightGBM global salvo, por poco, en TenneT.
 
 ---
 
@@ -60,7 +60,7 @@ jupyter lab                  # notebooks 01, 02 y 03
 ## 5. Lo que funcionó y lo que no
 
 * **Funcionó:** el modelo global (más datos, misma escala), el pronóstico del operador como feature (salvo en TenneT) y el rezago de 168 h.
-* **No funcionó:** LSTM y N-BEATS no superan a LightGBM, ni siquiera con GPU y las mismas variables.
+* **No funcionó:** LSTM y N-BEATS no superan al LightGBM global (salvo la LSTM en TenneT, por 4 MW), aunque con GPU son los más baratos de entrenar.
 * **Sorpresa:** sin el pronóstico del operador, LightGBM mejora en TenneT (444 → 414).
 * **Pendiente:** feriados regionales y búsqueda de hiperparámetros (se usó una receta fija con *early stopping*).
 

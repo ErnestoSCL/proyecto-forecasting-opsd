@@ -50,3 +50,14 @@ def test_lgbm_fold_rejects_unknown_mode(small_case):
     panel, fold = small_case
     with pytest.raises(ValueError):
         lgbm_fold(panel, fold, mode="mixto")
+
+
+def test_lgbm_global_times_add_up_to_the_fold_time(small_case):
+    """En el modelo global, el tiempo del fold se reparte entre zonas: la suma no supera el tiempo real."""
+    import time
+
+    panel, fold = small_case
+    t0 = time.perf_counter()
+    _, times = lgbm_fold(panel, fold, mode="global", model_name="LGBM_global")
+    wall = time.perf_counter() - t0
+    assert sum(t["seconds"] for t in times) <= wall

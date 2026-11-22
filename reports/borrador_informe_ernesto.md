@@ -14,7 +14,7 @@ Material para que Diego integre en `notebooks/05_informe_final.ipynb`. Cifras: M
 * **LightGBM global:** un modelo para las cinco series, con la zona como variable.
 * **LSTM y N-BEATS:** modelos globales que leen la última semana de demanda y las variables conocidas del día a pronosticar.
 
-Todos usan pérdida L1 y eligen cuándo detenerse con los últimos 28 días del train. Ninguna decisión mira el test.
+Todos usan pérdida L1 y eligen cuándo detenerse con los últimos 28 días del train; ningún parámetro ni hiperparámetro se elige con el test. La única excepción, declarada: el modelo que se usa en la ablación y en el escenario justo (LightGBM global) se eligió por su error en 2019 entre las dos variantes de LightGBM.
 
 **Intervalos.** Para estos modelos el intervalo es conformal: se toman los errores del modelo en esos 28 días de validación y sus percentiles 2.5/10/90/97.5 se suman al pronóstico.
 
@@ -26,12 +26,12 @@ Todos usan pérdida L1 y eligen cuándo detenerse con los últimos 28 días del 
 
 | Caso | Hallazgo de la etapa B |
 |---|---|
-| 6.1 Por zona | LightGBM global gana en DE (1,037), 50Hertz (459) y TransnetBW (187); en TenneT empata con la LSTM (444 frente a 440). En Amprion gana el SARIMAX (425 frente a 493). |
+| 6.1 Por zona | LightGBM global gana en DE (1,037), 50Hertz (459) y TransnetBW (187); en TenneT la LSTM gana por poco (440 frente a 444). En Amprion gana el SARIMAX (425 frente a 493). |
 | 6.2 Por tipo de hora | LightGBM global es el mejor en horas punta (583) y valle (474) agregando zonas (`best_by_case_all.csv`). |
 | 6.3 Por tipo de día | LightGBM global gana en laborables, fines de semana y feriados; los feriados siguen siendo el caso con más error (650). |
 | 6.4 Normal frente a COVID | En 2020 LightGBM global sigue primero en 4 de 5 zonas; en DE gana el SARIMAX (1,012 frente a 1,099). |
 | 6.5 Por tipo de decisión | Para el valor puntual, LightGBM global. Para el intervalo, el SARIMAX está mejor calibrado (cobertura 0.95–0.96 al 95 %, salvo TenneT con 0.89); los intervalos de ML y DL cubren 0.90–0.93. |
-| 6.6 Por recursos | Con poco cómputo, LightGBM local (1.6 s por zona y fold) queda cerca del global. LSTM y N-BEATS cuestan más y rinden menos. |
+| 6.6 Por recursos | Tiempo total de entrenamiento (19 folds, 5 zonas): LSTM 40 s y N-BEATS 62 s en GPU, LightGBM local 150 s y global 200 s en CPU, SARIMAX 881 s. Con GPU, el deep learning es lo más barato de entrenar, pero no lo más preciso; sin GPU su costo sube mucho. LightGBM global da la mejor relación precisión/costo en CPU. Los tiempos no son estrictamente comparables entre GPU y CPU. |
 | 6.7 Frente al operador | En el escenario justo, LightGBM global le gana a ENTSO-E en 4 de 5 zonas (DE 1,231 frente a 1,989) y empata en Amprion (522 frente a 513). El SARIMAX pierde la ventaja (DE 1,469; TenneT 1,951, peor que el operador): su resultado principal dependía de conocer la última hora. |
 
 **Ablación (para 6.7 y 6.1).** Sin el pronóstico del operador, LightGBM global empeora en DE (+10 %) y Amprion (+12 %), casi no cambia en 50Hertz y TransnetBW, y mejora en TenneT (444 → 414): el pronóstico del operador en TenneT está sesgado.

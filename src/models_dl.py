@@ -269,5 +269,7 @@ def dl_fold(panel, fold, arch="lstm", model_name="LSTM", gap=0, use_tso=True, ep
         y_hat = y_hat.reindex(test["ds"]).to_numpy()
         band = empirical_interval(y_hat, resid)
         preds.append(make_predictions(test, y_hat, band, zone, fold["fold"], model_name))
-        times.append({"model": model_name, "zone": zone, "fold": fold["fold"], "seconds": seconds})
+        # un modelo global por fold: su tiempo se reparte entre las zonas
+        times.append({"model": model_name, "zone": zone, "fold": fold["fold"],
+                      "seconds": seconds / len(pipe.zone_scale_)})
     return pd.concat(preds, ignore_index=True), times

@@ -96,7 +96,9 @@ def lgbm_fold(panel, fold, mode="global", min_lag=24, use_tso=True, model_name="
         y_hat_te[te] = pipe.inverse_transform_target(final.predict(Xg_te), zones_te[te])
         models[name] = final
         zones_of_group = list(pipe.zone_scale_) if zone is None else [zone]
-        times += [{"model": model_name, "zone": z, "fold": fold["fold"], "seconds": seconds}
+        # el modelo global se entrena una vez para todas las zonas: su tiempo se reparte entre ellas
+        share = seconds / len(zones_of_group)
+        times += [{"model": model_name, "zone": z, "fold": fold["fold"], "seconds": share}
                   for z in zones_of_group]
 
     preds = []

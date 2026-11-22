@@ -17,7 +17,7 @@ Decisiones de features y modelado de la etapa 2, con su evidencia. Sirve para el
 | Calendario | seno y coseno de hora, día de semana y mes en hora de Berlín; fin de semana; feriado nacional; feriado 7 días antes | La demanda sigue el horario local; copiar la semana anterior falla también la semana después de un feriado (pista 2) |
 | Operador | `tso_forecast` de la hora objetivo y su error de hace 24 h | Es la mejor exógena (se publica antes del día) y su error pasado permite corregir el sesgo |
 
-**Evidencia.** Importancia por ganancia en el fold 2019-12: `tso_forecast` 44 %, `lag_168` 15 %, `lag_24` 6 %, error del operador 4 % (`outputs/feature_importance.csv`).
+**Evidencia.** Importancia por ganancia en el fold 2019-12: `tso_forecast` 44 %, `lag_168` 15 %, `lag_24` 6 %, error del operador 4 %. Por permutación: `tso_forecast`, `lag_24`, `dow_sin` y luego `lag_168` (`outputs/feature_importance.csv`).
 
 **Límite.** Solo feriados nacionales: los regionales (por estado) no se asignaron a zonas de transmisión porque sus límites no coinciden con los de los estados.
 
@@ -72,7 +72,7 @@ Decisiones de features y modelado de la etapa 2, con su evidencia. Sirve para el
 
 Pérdida L1, Adam, hasta 30 épocas con *early stopping* (paciencia 5) en la validación interna. Sin reajuste final con todo el train. Semilla 42. Usa la GPU si está disponible (2 a 3 s por fold en una RTX 5070 Ti).
 
-**Evidencia.** Ninguno supera al LightGBM global (LSTM empata en TenneT). Coincide con el capítulo 7 de la monografía.
+**Evidencia.** Ninguno supera al LightGBM global salvo la LSTM en TenneT (440 frente a 444). Con GPU entrenan en 40 s (LSTM) y 62 s (N-BEATS) para los 19 folds. Coincide con el capítulo 7 de la monografía.
 
 ---
 
