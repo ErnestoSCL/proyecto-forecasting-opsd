@@ -72,5 +72,5 @@ El profesor pidió: resumen, métricas, gráficos y argumentar cuál es el mejor
 - [x] Pedir a Adrián y Ernesto que clonen el repositorio desde cero y ejecuten todo para confirmar la reproducibilidad. *(Verificado el 28-nov sobre un clon limpio de `etapa-c-diego`: hash del dataset correcto, 135 tests pasan y los notebooks 01–05 corren sin errores con `RECALCULAR = False`; las tablas regeneradas coinciden con las del repositorio).*
 - [x] README final con el orden de ejecución y los resultados principales.
 - [x] Congelar versiones exactas: `pip freeze > requirements.lock.txt`.
-- [ ] Rama `etapa-c-diego` integrada a `main` y tests pasando.
+- [x] Rama `etapa-c-diego` integrada a `main` y tests pasando.
 - [ ] Entrega el 30 de noviembre.
