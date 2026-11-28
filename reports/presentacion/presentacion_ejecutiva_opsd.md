@@ -184,10 +184,12 @@
 |---|---:|---:|---:|---:|
 | **1. MAE en `DE` (% de demanda media 55,859 MW)** | 1,989.2 MW (**3.56 %**) | 1,230.9 MW (**2.20 %**) | **1,036.9 MW (1.86 %)** | 1,117.1 MW (**2.00 %**) |
 | **2. Volumen anual de error en `DE` ($\sum |e_t|\text{ MWh}$)** | 17.43 millones MWh | 10.78 millones MWh | **9.08 millones MWh** | 9.79 millones MWh |
-| **3. Volumen anual sumando las 4 zonas TSO (sin `DE`)** | 26.80 millones MWh | 15.63 millones MWh | **13.86 millones MWh** | 19.09 millones MWh |
+| **3. Volumen anual sumando las 4 zonas TSO (sin `DE`)** | 26.81 millones MWh | 15.62 millones MWh | **13.87 millones MWh** | 19.09 millones MWh |
 | **4. Horas/año con déficit severo ($Y_t > P_{97.5}$ en `DE`, nom. 219 h)** | 363 h/año (TenneT: **954 h**) | 310 h/año (TenneT: 430 h) | 324 h/año (TenneT: 334 h) | **241 h/año** (Amprion: **83 h**) |
 | **5. Ancho medio de reserva 95 % en `DE` vs `SNaive168` (18,028 MW)** | 8,283 MW (−54 %) | 5,719 MW (−68 %) | **4,950 MW (−73 %)** | 5,862 MW (−67 %) |
-| **6. Costo anual hipotético de escenario en `DE` ($65\text{ € déficit} / 35\text{ € exceso}$)** | **~982 M€/año** (sesgo déficit) | **~533 M€/año** (−449 M€ vs ENTSO-E) | **~449 M€/año** (−533 M€ vs ENTSO-E) | **~499 M€/año** (−483 M€ vs ENTSO-E) |
+| **6. Costo anual hipotético de escenario en `DE` ($65\text{ € déficit} / 35\text{ € exceso}$)** | **~1,047 M€/año** (sesgo déficit) | **~537 M€/año** (−510 M€ vs ENTSO-E) | **~454 M€/año** (no comparable con ENTSO-E\*) | **~505 M€/año** (no comparable con ENTSO-E\*) |
+
+*(\*) `LGBM_global`, `LGBM_quantile` y `SARIMAX` se emiten el día D a las 00:00 UTC, con unas 14 horas más de información que ENTSO-E al publicar: su costo **no es comparable** con el del operador. La única comparación válida contra ENTSO-E es la del escenario justo (`LGBM_global_justo`, −510 M€).*
 
 *(Aclaración: Las cifras en M€ representan el valor económico bruto del volumen horario de error bajo las tarifas hipotéticas declaradas; en la operación real el ahorro neto depende de la posición neta del sistema, contratos intradiarios y curva marginal de reserva).*
 
