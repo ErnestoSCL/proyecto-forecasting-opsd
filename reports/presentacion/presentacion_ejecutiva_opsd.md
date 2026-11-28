@@ -189,7 +189,7 @@
 | **5. Ancho medio de reserva 95 % en `DE` vs `SNaive168` (18,028 MW)** | 8,283 MW (−54 %) | 5,719 MW (−68 %) | **4,950 MW (−73 %)** | 5,862 MW (−67 %) |
 | **6. Costo anual hipotético de escenario en `DE` ($65\text{ € déficit} / 35\text{ € exceso}$)** | **~1,047 M€/año** (sesgo déficit) | **~537 M€/año** (−510 M€ vs ENTSO-E) | **~454 M€/año** (no comparable con ENTSO-E\*) | **~505 M€/año** (no comparable con ENTSO-E\*) |
 
-*(\*) `LGBM_global`, `LGBM_quantile` y `SARIMAX` se emiten el día D a las 00:00 UTC, con unas 14 horas más de información que ENTSO-E al publicar: su costo **no es comparable** con el del operador. La única comparación válida contra ENTSO-E es la del escenario justo (`LGBM_global_justo`, −510 M€).*
+*(\*) `LGBM_global`, `LGBM_quantile` y `SARIMAX` se emiten el día D a las 00:00 UTC, con entre 14 y 16 horas más de información que ENTSO-E al publicar: su costo **no es comparable** con el del operador. La única comparación válida contra ENTSO-E es la del escenario justo (`LGBM_global_justo`, −510 M€).*
 
 *(Aclaración: Las cifras en M€ representan el valor económico bruto del volumen horario de error bajo las tarifas hipotéticas declaradas; en la operación real el ahorro neto depende de la posición neta del sistema, contratos intradiarios y curva marginal de reserva).*
 
