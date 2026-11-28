@@ -654,8 +654,8 @@
       </tr>
       <tr>
         <td><strong>50hertz</strong></td>
-        <td><code>LGBM_quantile</code> (457.0)</td>
-        <td class="best"><code>LGBM_quantile</code> (387.7)</td>
+        <td><code>LGBM_quantile</code> ≈ <code>LGBM_global</code> (457.0 / 459.3)</td>
+        <td class="best"><code>LGBM_quantile</code> ≈ <code>LGBM_global</code> (387.7 / 387.8)</td>
         <td class="num best">457.0 ➔ 387.7 (−15.2 %)</td>
         <td class="num">594.7 ➔ 424.8 (−28.6 %)</td>
         <td class="num">0.856 ➔ 0.906 (+5.0 pp)</td>
@@ -664,7 +664,7 @@
       <tr>
         <td><strong>amprion</strong></td>
         <td><code>SARIMAX</code> (424.9)</td>
-        <td class="best"><code>LGBM_quantile</code> (495.3)</td>
+        <td class="best"><code>LGBM_quantile</code> ≈ <code>LGBM_global</code> (495.3 / 495.8)</td>
         <td class="num best">493.7 ➔ 495.3 (+0.3 %)</td>
         <td class="num">424.9 ➔ 518.3 (+22.0 %)</td>
         <td class="num">0.910 ➔ 0.903 (−0.7 pp)</td>
@@ -673,7 +673,7 @@
       <tr>
         <td><strong>tennet</strong></td>
         <td><code>LSTM</code> (440.1)</td>
-        <td class="best"><code>LGBM_global</code> (516.6)</td>
+        <td class="best"><code>LGBM_global</code> = <code>LGBM_quantile</code> (516.6)</td>
         <td class="num">444.9 ➔ 516.6 (+16.1 %)</td>
         <td class="num">929.8 ➔ 722.1 (−22.3 %)</td>
         <td class="num">0.863 ➔ 0.867 (+0.4 pp)</td>
@@ -682,7 +682,7 @@
       <tr>
         <td><strong>transnetbw</strong></td>
         <td><code>LGBM_global</code> (186.8)</td>
-        <td class="best"><code>LGBM_quantile</code> (177.9)</td>
+        <td class="best"><code>LGBM_quantile</code> = <code>LGBM_global</code> (177.9)</td>
         <td class="num best">186.9 ➔ 177.9 (−4.8 %)</td>
         <td class="num">229.7 ➔ 184.0 (−19.9 %)</td>
         <td class="num">0.904 ➔ 0.911 (+0.7 pp)</td>
@@ -881,7 +881,7 @@
       <tr>
         <td><strong>6.1 Zona</strong></td>
         <td><code>50hertz</code> / <code>amprion</code></td>
-        <td class="best">50Hertz: <code>LGBM_quantile</code> (431.4 MW)<br>Amprion: <code>SARIMAX</code> (459.4 MW)</td>
+        <td class="best">50Hertz: <code>LGBM_quantile</code> ≈ <code>LGBM_global</code> (431.4 / 432.9 MW)<br>Amprion: <code>SARIMAX</code> (459.4 MW)</td>
         <td class="best">50Hertz: <code>SNaive24</code> / <code>SARIMAX</code> (0.953)<br>Amprion: <code>SARIMAX</code> (0.954)</td>
         <td>En 50Hertz la pérdida cuantílica directa P50 mejora la robustez; en Amprion la exógena del TSO + filtro ARMA es óptima.</td>
       </tr>
@@ -895,16 +895,16 @@
       <tr>
         <td><strong>6.3 Día</strong></td>
         <td><strong>Feriado / Fin de sem. / Laborable</strong></td>
-        <td class="best">Feriado: <code>LGBM_quantile</code> (644.2 MW)<br>Fin sem.: <code>LGBM_quantile</code> (470.1 MW)<br>Laborable: <code>LGBM_global</code> (547.7 MW)</td>
+        <td class="best">Feriado: <code>LGBM_quantile</code> ≈ <code>LGBM_global</code> (644.2 / 650.0 MW)<br>Fin sem.: <code>LGBM_quantile</code> ≈ <code>LGBM_global</code> (470.1 / 470.6 MW)<br>Laborable: <code>LGBM_global</code> (547.7 MW)</td>
         <td>Feriado: <code>ENTSOE</code> (0.922)<br>Fin sem.: <code>LGBM_global</code> (0.949)<br>Laborable: <code>SARIMAX</code> (0.944)</td>
-        <td><code>LGBM_quantile</code> gana en días especiales (feriados y fines de semana) al estimar directamente la mediana condicional.</td>
+        <td>Ambos LightGBM empatan en días especiales (menos del 1 % de diferencia); <code>LGBM_global</code> es unas 46 veces más barato de entrenar.</td>
       </tr>
       <tr>
         <td><strong>6.4 Régimen</strong></td>
         <td><strong>2019 Normal</strong> vs <strong>COVID 2020</strong></td>
-        <td class="best">2019: <code>LGBM_global</code> (523.9 MW)<br>COVID 2020 (5 series): <code>LGBM_quantile</code> (535.0 MW)<br>COVID 2020 (<code>DE</code>): <code>SARIMAX</code> (1,011.8 MW)</td>
+        <td class="best">2019: <code>LGBM_global</code> (523.9 MW)<br>COVID 2020 (5 series): <code>LGBM_quantile</code> ≈ <code>LGBM_global</code> (535.0 / 535.4 MW)<br>COVID 2020 (<code>DE</code>): <code>SARIMAX</code> (1,011.8 MW)</td>
         <td>2019: <code>SNaive24</code> (0.950) / <code>SARIMAX</code><br>COVID 2020: <code>LSTM</code> (0.938 media; 0.952 Amprion)</td>
-        <td>En las 4 zonas TSO gana <code>LGBM_quantile</code> durante el COVID; en el total nacional <code>DE</code> gana <code>SARIMAX</code> por su actualización horaria de nivel.</td>
+        <td>En las 4 zonas TSO ambos LightGBM empatan durante el COVID; en el total nacional <code>DE</code> gana <code>SARIMAX</code> por su actualización horaria de nivel.</td>
       </tr>
       <tr>
         <td><strong>6.5 Decisión</strong></td>
@@ -973,7 +973,7 @@
           </tr>
           <tr>
             <td><strong>Violaciones Sup. 95 % en Punta</strong></td>
-            <td class="warn">&gt; 4.0 % (nom. 2.5 %)</td>
+            <td class="warn">&gt; 6.0 % (nom. 2.5 %; hoy 4.4–5.7 %)</td>
             <td>Alerta de déficit en centro de control; auditar sesgo de <code>tso_forecast</code>.</td>
           </tr>
         </tbody>

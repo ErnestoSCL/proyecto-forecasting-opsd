@@ -54,8 +54,8 @@ Ambos notebooks de la Etapa C se ejecutaron secuencialmente con `RECALCULAR = Fa
 | 13/33 | `eea25202` | código (#6) | 7.40 s | stdout + 1 tabla | **Sección 6 (`best_by_case`):** Tabla resumen general de ganadores por MAE y por cobertura 95 %. |
 | 15/33 | `e3b500f2` | código (#7) | 0.30 s | stdout + 2 tablas + 1 figura | **Caso 6.1 (Por zona):** Comparación en las 5 series (2019 y 19 folds) y gráfico de MASE por zona. |
 | 17/33 | `266973eb` | código (#8) | 1.13 s | 1 tabla + 1 figura | **Caso 6.2 (Por tipo de hora):** Desempeño puntual y violaciones superiores en Punta (08–19h) vs Valle. |
-| 19/33 | `a97e7fdf` | código (#9) | 0.25 s | 1 tabla + 1 figura | **Caso 6.3 (Por tipo de día):** Laborables (`LGBM_global`) frente a Feriados y Fines de semana (`LGBM_quantile`). |
-| 21/33 | `9430fc36` | código (#10) | 0.52 s | stdout + 2 tablas + 1 figura | **Caso 6.4 (2019 vs COVID 2020):** Resiliencia de `LGBM_quantile` en zonas TSO y liderazgo de `SARIMAX` en `DE`. |
+| 19/33 | `a97e7fdf` | código (#9) | 0.25 s | 1 tabla + 1 figura | **Caso 6.3 (Por tipo de día):** Laborables (`LGBM_global`) frente a Feriados y Fines de semana (empate práctico `LGBM_quantile` / `LGBM_global`). |
+| 21/33 | `9430fc36` | código (#10) | 0.52 s | stdout + 2 tablas + 1 figura | **Caso 6.4 (2019 vs COVID 2020):** Empate de `LGBM_quantile` y `LGBM_global` en zonas TSO y liderazgo de `SARIMAX` en `DE`. |
 | 23/33 | `4a5688c3` | código (#11) | 0.36 s | 1 tabla + 1 figura | **Caso 6.5 (Por tipo de decisión):** Despacho base ($P_{50}$ / CRPS) frente a dimensionamiento de reserva al 95 %. |
 | 25/33 | `5daadf72` | código (#12) | 1.20 s | 1 tabla + 1 figura | **Caso 6.6 (Por recursos):** Frontera MAE vs tiempo de entrenamiento declarando hardware CPU vs GPU. |
 | 27/33 | `3e8667aa` | código (#13) | 0.03 s | stdout + 2 tablas | **Caso 6.7 (Frente a ENTSO-E):** Evaluación exclusiva sobre `outputs/results_justo.csv` (D-1 08:00 UTC, 17–40 h). |
