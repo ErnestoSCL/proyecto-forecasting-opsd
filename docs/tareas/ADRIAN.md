@@ -85,4 +85,4 @@ Todos los modelos deben producir intervalos al 80 % y 95 % y guardarse con el fo
 - [x] Predicciones en `outputs/predictions/`: ENTSOE, SNaive24, SNaive168, ETS, ARIMA, SARIMA, SARIMAX. Cada archivo pasa `validate_predictions()`.
 - [x] Notebooks 01 y 02 ejecutados de principio a fin.
 - [x] Tabla de resultados: es la vara que Ernesto debe superar.
-- [ ] Rama `etapa-a-adrian` integrada a `main` y tests pasando.
+- [x] Rama `etapa-a-adrian` integrada a `main` y tests pasando.

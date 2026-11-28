@@ -94,4 +94,4 @@ Surgió en la revisión de la etapa A: con origen a las 00:00 UTC los modelos us
 - [x] Tabla comparativa completa.
 - [x] Predicciones y tabla del escenario de comparación justa.
 - [x] Notas breves de qué funcionó, qué no y por qué.
-- [ ] Rama `etapa-b-ernesto` integrada a `main` y tests pasando.
+- [x] Rama `etapa-b-ernesto` integrada a `main` y tests pasando.
