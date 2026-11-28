@@ -1,994 +1,238 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <title>Presentación Ejecutiva · Pronóstico Probabilístico OPSD Alemania</title>
-  <style>
-    :root {
-      --navy: #1b365d;
-      --slate: #2c3e50;
-      --blue: #2b5c8f;
-      --accent: #d95f02;
-      --red: #c0392b;
-      --green: #1e8449;
-      --bg: #f7f9fc;
-      --card: #ffffff;
-      --border: #dce3ec;
-    }
-    * { box-sizing: border-box; }
-    body {
-      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: #222;
-      margin: 0;
-      padding: 20px;
-      line-height: 1.42;
-    }
-    .slide {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-top: 6px solid var(--navy);
-      border-radius: 6px;
-      width: 1120px;
-      min-height: 640px;
-      margin: 0 auto 32px auto;
-      padding: 28px 38px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
-      position: relative;
-      page-break-after: always;
-    }
-    .slide-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      border-bottom: 2px solid #eef2f7;
-      padding-bottom: 10px;
-      margin-bottom: 16px;
-    }
-    .slide-header h1 {
-      font-size: 22px;
-      color: var(--navy);
-      margin: 0;
-    }
-    .slide-num {
-      font-size: 13px;
-      font-weight: 600;
-      color: #6c7a89;
-      background: #eef2f7;
-      padding: 3px 10px;
-      border-radius: 12px;
-    }
-    h2 {
-      font-size: 16px;
-      color: var(--blue);
-      margin: 10px 0 8px 0;
-    }
-    p, li {
-      font-size: 13.5px;
-      margin: 5px 0;
-    }
-    ul { padding-left: 20px; margin: 6px 0; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 10px 0;
-      font-size: 12.2px;
-    }
-    th {
-      background: var(--navy);
-      color: #fff;
-      text-align: left;
-      padding: 6px 8px;
-      font-weight: 600;
-    }
-    td {
-      padding: 5px 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    tr:nth-child(even) td { background: #f9fbfd; }
-    .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .best { font-weight: 700; color: var(--green); }
-    .warn { font-weight: 700; color: var(--red); }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-    .callout {
-      background: #f0f5fa;
-      border-left: 4px solid var(--blue);
-      padding: 10px 14px;
-      margin: 10px 0;
-      font-size: 12.8px;
-    }
-    .callout-warn {
-      background: #fdf3f2;
-      border-left: 4px solid var(--red);
-      padding: 10px 14px;
-      margin: 10px 0;
-      font-size: 12.8px;
-    }
-    .fig-box {
-      text-align: center;
-      margin: 8px 0;
-    }
-    .fig-box img {
-      max-width: 100%;
-      max-height: 250px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-    }
-    .footer {
-      position: absolute;
-      bottom: 12px;
-      left: 38px;
-      right: 38px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: #7f8c8d;
-      border-top: 1px solid #eef2f7;
-      padding-top: 6px;
-    }
-  </style>
-</head>
-<body>
-
-<!-- SLIDE 1 -->
-<section class="slide">
-  <div class="slide-header">
-    <h1>1. El Problema Operativo del TSO y el Costo Asimétrico del Error</h1>
-    <span class="slide-num">Diapositiva 1 / 12</span>
-  </div>
-  <h2>Pronóstico Probabilístico Day-Ahead de la Demanda Eléctrica Horaria en Alemania (OPSD 2015–2020)</h2>
-  <div class="grid-2">
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Demanda eléctrica de Alemania · Presentación ejecutiva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#101826;--ink2:#46505f;--mute:#7a8493;--paper:#f6f7f4;--card:#ffffff;--line:#dfe3e6;
+--amber:#f0a202;--red:#d64545;--teal:#0c8f7f;--navy:#0b1422;--navy2:#16233a;
+--display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;}
+*{box-sizing:border-box}html{scroll-snap-type:y mandatory;background:var(--navy)}
+body{margin:0;overflow-x:hidden;font-family:var(--body);color:var(--ink);background:var(--navy)}
+.slide{scroll-snap-align:start;width:min(100%,177.78vh);aspect-ratio:16/9;max-height:100vh;margin:0 auto;position:relative;overflow:hidden;
+background:var(--paper);padding:3.2% 4.2% 2.6%;display:flex;flex-direction:column;gap:1.4vh;font-size:clamp(12px,min(2.1vh,1.18vw),23px)}
+.slide+.slide{margin-top:2vh}
+.slide::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:4vh 4vh;opacity:.35;pointer-events:none}
+.slide>*{position:relative}
+.dark{background:radial-gradient(120% 120% at 85% 0%,var(--navy2) 0%,var(--navy) 60%);color:#eef1f5}
+.dark::before{background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);opacity:1}
+.sh{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:.82em;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.kicker{color:var(--teal);font-weight:600}.dark .kicker{color:var(--amber)}
+h1,h2{font-family:var(--display);margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:2.35em;line-height:1.08;font-weight:700;max-width:28ch}
+h1{font-size:4.3em;line-height:.98;font-weight:800}
+h1 em{font-style:normal;color:var(--amber)}
+h4{margin:0;font-family:var(--display);font-size:1.05em}
+.cover-grid{flex:1;display:grid;grid-template-columns:1.45fr 1fr;gap:5%;align-items:center}
+.lead{font-size:1.25em;line-height:1.45;color:#c6cfdb;max-width:42ch;margin:2.4vh 0}
+.team{font-family:var(--mono);color:var(--amber);letter-spacing:.06em}
+.kpis{display:flex;flex-direction:column;gap:1.6vh}
+.kpi{border-left:3px solid var(--amber);padding:1.2vh 1.4em;background:#ffffff08}
+.kpi b{display:block;font-family:var(--display);font-size:3.1em;line-height:1;color:#fff}
+.kpi span{color:#b9c3d0;font-size:.95em}
+.split{flex:1;display:grid;grid-template-columns:1.55fr 1fr;gap:3%;min-height:0;align-items:center}
+.viz{min-width:0;display:flex;flex-direction:column;gap:.8vh;justify-content:center}
+.viz.narrow{gap:1.4vh}.viz.wide{flex:1}
+.chart{width:100%;height:auto;max-height:58vh;display:block}
+.cap{margin:0;font-family:var(--mono);font-size:.78em;color:var(--mute)}.center{text-align:center}
+.insights{display:flex;flex-direction:column;gap:1.3vh}
+.ins{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1.3vh 1.1em;display:flex;flex-direction:column;gap:.3vh}
+.ins b{font-family:var(--display);font-size:1.15em}.ins span{color:var(--ink2);line-height:1.4;font-size:1.02em}
+.ins.key{border-left:4px solid var(--teal)}.ins.warn{border-left:4px solid var(--red)}
+.callout{background:var(--ink);color:#eef1f5;border-radius:6px;padding:1.3vh 1.3em;font-size:1.05em;line-height:1.4}
+.callout b{color:var(--amber)}.dark .callout{background:#ffffff10}
+.legend{display:flex;flex-wrap:wrap;gap:.4em 1.1em;align-items:center;font-size:.8em;color:var(--ink2)}
+.sw{display:inline-block;width:1.6em;height:.7em;border-radius:2px;margin-right:.35em;vertical-align:middle}
+.sw.real{background:var(--ink);height:3px}.sw.dashed{height:0;border-top:3px dashed #5b6472;background:none}.sw.fc{background:var(--teal);height:3px}
+.sw.b80{background:#0c8f7f55}.sw.b95{background:#0c8f7f26}
+.sw.wf-train{background:#c9d2da}.sw.wf-test{background:var(--teal)}.sw.wf-drift{background:var(--amber)}
+.tri{display:inline-block;width:0;height:0;border-left:.4em solid transparent;border-right:.4em solid transparent;margin-right:.35em}
+.tri.up{border-bottom:.7em solid var(--red)}.tri.dn{border-top:.7em solid #e98b2a}
+svg text{font-family:var(--body)}
+.axis{font-size:15px;fill:var(--mute)}.strong-axis{font-weight:700;fill:var(--ink)}.tag-red{fill:var(--red);font-weight:600}.fam-t{font-family:var(--display);font-weight:700;font-size:17px;fill:var(--ink)}.chart.tall{max-height:60vh}.tag{fill:var(--teal);font-weight:600}
+.lbl{font-size:16px;fill:var(--ink2)}.val{font-size:15px;fill:var(--ink2);font-variant-numeric:tabular-nums}.strong{font-weight:700;fill:var(--ink)}
+.grid{stroke:var(--line);stroke-width:1}.zero{stroke:var(--ink);stroke-width:1.5}.one{stroke:var(--red);stroke-width:1.5;stroke-dasharray:4 3}
+.b95{fill:#0c8f7f26}.b80{fill:#0c8f7f55}.fc{fill:none;stroke:var(--teal);stroke-width:2}
+.real{fill:none;stroke:var(--ink);stroke-width:1.6}.v-up{fill:var(--red)}.v-dn{fill:#e98b2a}
+.okzone{fill:#0c8f7f14}.nominal{stroke:var(--ink);stroke-dasharray:5 4}.dot{stroke:#fff;stroke-width:2}
+.fairzone{fill:#f0a20214}.gain{fill:var(--teal)}.tie{fill:#aeb5bf}
+.wf-train{fill:#c9d2da}.wf-test{fill:var(--teal)}.wf-drift{fill:var(--amber)}
+.zbar{fill:#9fc9c2}.zbar.de{fill:var(--teal)}
+.multiples{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:1.2%;align-items:start;min-height:0}
+.mini{margin:0;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1.2vh .8em}
+.mini figcaption{font-family:var(--display);font-weight:700;margin-bottom:.8vh}
+.mini svg{width:100%;height:auto}.mini .best{stroke:var(--ink);stroke-width:1.5}
+.families{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4%;align-items:start;min-height:0}
+.fam{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1.4vh .9em;display:flex;flex-direction:column;gap:1vh}
+.fam svg{width:100%;height:auto}
+.chips{display:flex;gap:1em;flex-wrap:wrap}
+.chip{background:var(--ink);color:#fff;border-radius:99px;padding:.6vh 1.1em;font-size:.95em}
+.chip::before{content:"✓ ";color:var(--amber)}
+.sub{color:var(--ink2);font-size:.95em}
+.bignums{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:2.4%;align-items:center}
+.big{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:6px;padding:3vh 1.4em;display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .5em}
+.big .from{font-family:var(--display);font-size:2.2em;color:var(--mute);text-decoration:line-through;text-decoration-thickness:2px}
+.big .arrow{font-family:var(--body);font-size:1.6em;color:var(--mute)}.big b{font-family:var(--display);font-size:3.6em;line-height:1;color:var(--ink)}
+.big .unit{flex-basis:100%;color:var(--ink2);line-height:1.4;margin-top:.6vh}
+.note{margin:0;font-size:.82em;color:var(--mute);max-width:110ch;line-height:1.5}
+.decisions{flex:1;display:flex;flex-direction:column;gap:1vh;justify-content:center}
+.dec{display:grid;grid-template-columns:1.2fr .9fr 1.4fr;gap:1.4em;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1.2vh 1.2em}
+.case{font-family:var(--display);font-weight:700;font-size:1.1em}
+.pick{justify-self:start;background:var(--c);color:#fff;border-radius:99px;padding:.4vh 1em;font-weight:600}
+.why{color:var(--ink2)}
+.cols3{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:2.4%;align-items:center}
+.step{background:#ffffff0d;border:1px solid #ffffff22;border-radius:6px;padding:2.6vh 1.3em;display:flex;flex-direction:column;gap:.8vh}
+.step .n{font-family:var(--display);font-size:2.6em;color:var(--amber);line-height:1}.step b{font-family:var(--display);font-size:1.3em}
+.step span{color:#c6cfdb;line-height:1.45}
+code{font-family:var(--mono);font-size:.92em;background:#ffffff18;padding:.05em .35em;border-radius:3px}
+.nav{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:16px;display:flex;gap:6px;z-index:5}
+.nav button{font:inherit;background:#ffffffd9;border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.nav button:focus-visible{outline:2px solid var(--amber)}
+.progress{position:fixed;left:0;top:0;height:3px;background:var(--amber);z-index:5;transition:width .2s}
+@media (max-width:760px){.slide{width:100vw;height:auto;min-height:100vh;font-size:13px;padding:24px 16px}
+.split,.cover-grid,.bignums,.cols3{grid-template-columns:1fr}.multiples{grid-template-columns:1fr 1fr}.families{grid-template-columns:1fr 1fr}
+.dec{grid-template-columns:1fr}h1{font-size:2.6em}h2{font-size:1.7em}html{scroll-snap-type:none}}
+@media (prefers-reduced-motion:no-preference){.slide h2,.slide .viz,.slide .insights{animation:rise .5s ease both}.slide .insights{animation-delay:.12s}}
+@keyframes rise{from{transform:translateY(8px)}to{transform:none}}
+@media print{@page{size:13.333in 7.5in;margin:0}html,body{background:#fff}
+.slide{width:13.333in;height:7.5in;margin:0;page-break-after:always;font-size:13px}.slide+.slide{margin-top:0}.nav,.progress{display:none}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head>
+<body><div class="progress"></div>
+<section class="slide cover dark" id="s1" aria-label="Portada">
+  <div class="cover-grid">
     <div>
-      <p><strong>La decisión operativa day-ahead:</strong></p>
-      <ul>
-        <li>Cada día los operadores del sistema de transmisión (TSO: <strong>50Hertz, Amprion, TenneT, TransnetBW</strong>) programan con 24 h de anticipación la generación base y la reserva de balance.</li>
-        <li><strong>Subestimar la demanda (Déficit, $Y_t &gt; U_t$):</strong> Falta capacidad programada; exige activar reserva secundaria/terciaria cara o arriesga estabilidad de red.</li>
-        <li><strong>Sobreestimar la demanda (Exceso, $Y_t &lt; L_t$):</strong> Se despachó generación ociosa o redespacho a pérdida.</li>
-      </ul>
-      <div class="callout">
-        <strong>Por qué un rango calibrado y no solo un punto:</strong><br>
-        • <strong>$P_{50}$ (Pronóstico puntual):</strong> Programación de generación base.<br>
-        • <strong>Bandas 80 % ($[P_{10}, P_{90}]$) y 95 % ($[P_{2.5}, P_{97.5}]$):</strong> Dimensionamiento de reserva operativa con riesgo acotado.
-      </div>
+      <span class="kicker">Proyecto final · Forecasting de Series Temporales</span>
+      <h1>¿Cuánta electricidad<br>necesitará Alemania <em>mañana</em>?</h1>
+      <p class="lead">Pronóstico probabilístico day-ahead de la demanda horaria en las 4 zonas de transmisión y el total nacional (OPSD, 2015–2020).</p>
+      <p class="team">Adrián · Ernesto · Diego</p>
     </div>
-    <div>
-      <p><strong>Organización en relevo progresivo:</strong></p>
-      <table>
-        <thead>
-          <tr><th>Etapa</th><th>Responsable</th><th>Entregable clave</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Etapa A</strong></td><td>Adrián</td><td>Contrato de datos UTC, 19 folds walk-forward con embargo 24 h, 7 modelos estadísticos/baselines.</td></tr>
-          <tr><td><strong>Etapa B</strong></td><td>Ernesto</td><td>Pipeline sin fugas (<code>make_fold_dataset</code>), LightGBM local/global, LSTM, N-BEATS y escenario justo D-1 08:00 UTC.</td></tr>
-          <tr><td><strong>Etapa C</strong></td><td>Diego</td><td>LightGBM cuantílico, Pinball, CRPS, Kupiec, drift COVID-19, selección por caso, Model Card e impacto de negocio.</td></tr>
-        </tbody>
-      </table>
-      <div class="callout-warn">
-        <strong>Pregunta central:</strong> Bajo validación temporal estricta sin fugas, ¿qué familia de modelos predice mejor cada caso operativo y sus intervalos cumplen la cobertura nominal?
-      </div>
+    <div class="kpis">
+      <div class="kpi"><b>-38 %</b><span>error frente al operador ENTSO-E, con la misma información (DE)</span></div>
+      <div class="kpi"><b>12</b><span>modelos de 4 familias, en 19 meses de backtesting</span></div>
+      <div class="kpi"><b>135</b><span>pruebas automáticas, sin fugas de información</span></div>
     </div>
   </div>
-  <div class="footer">
-    <span>Proyecto Integrador · Forecasting de Series Temporales</span>
-    <span>Entrega: 30 de noviembre de 2026 · Rama: etapa-c-diego</span>
-  </div>
 </section>
-
-<!-- SLIDE 2 -->
-<section class="slide">
-  <div class="slide-header">
-    <h1>2. Datos, Integridad por Contrato y Extensión respecto al Curso</h1>
-    <span class="slide-num">Diapositiva 2 / 12</span>
+<section class="slide" id="s2" aria-label="Diapositiva 2">
+  <header class="sh"><span class="kicker">El problema</span><span class="pg">02 / 12</span></header>
+  <h2>Equivocarse hacia arriba no cuesta lo mismo que hacia abajo</h2>
+  <div class="split">
+  <div class="viz"><svg viewBox="0 0 900 330" class="chart" role="img" aria-label="Pronóstico con bandas"><line x1="56" x2="890" y1="278.0" y2="278.0" class="grid"/><text x="48" y="282.0" class="axis" text-anchor="end">40 GW</text><line x1="56" x2="890" y1="200.7" y2="200.7" class="grid"/><text x="48" y="204.7" class="axis" text-anchor="end">50 GW</text><line x1="56" x2="890" y1="123.5" y2="123.5" class="grid"/><text x="48" y="127.5" class="axis" text-anchor="end">60 GW</text><line x1="56" x2="890" y1="46.2" y2="46.2" class="grid"/><text x="48" y="50.2" class="axis" text-anchor="end">70 GW</text><text x="115.9" y="320" class="axis" text-anchor="middle">lun 11</text><text x="235.8" y="320" class="axis" text-anchor="middle">mar 12</text><text x="355.6" y="320" class="axis" text-anchor="middle">mié 13</text><text x="475.5" y="320" class="axis" text-anchor="middle">jue 14</text><text x="595.4" y="320" class="axis" text-anchor="middle">vie 15</text><text x="715.2" y="320" class="axis" text-anchor="middle">sáb 16</text><text x="835.1" y="320" class="axis" text-anchor="middle">dom 17</text><polygon points="56.0,219.8 61.0,230.5 66.0,235.8 71.0,232.7 76.0,219.3 81.0,185.5 86.0,114.7 91.0,68.3 96.0,47.7 100.9,41.0 105.9,33.2 110.9,30.7 115.9,33.5 120.9,38.4 125.9,40.7 130.9,45.6 135.9,45.8 140.9,23.5 145.9,26.4 150.9,40.4 155.9,70.3 160.9,102.3 165.9,126.1 170.9,161.2 175.9,182.8 180.9,196.8 185.8,203.0 190.8,198.5 195.8,183.8 200.8,157.2 205.8,95.7 210.8,45.5 215.8,30.7 220.8,26.7 225.8,24.3 230.8,21.8 235.8,24.0 240.8,27.2 245.8,31.9 250.8,38.0 255.8,36.0 260.8,17.7 265.7,18.8 270.7,30.2 275.7,62.4 280.7,93.9 285.7,123.2 290.7,156.2 295.7,179.7 300.7,193.6 305.7,197.6 310.7,194.9 315.7,182.9 320.7,154.3 325.7,94.3 330.7,47.2 335.7,31.4 340.7,28.8 345.7,24.7 350.6,24.3 355.6,25.4 360.6,31.2 365.6,36.7 370.6,39.6 375.6,39.9 380.6,22.8 385.6,24.2 390.6,36.2 395.6,60.4 400.6,92.9 405.6,115.0 410.6,146.8 415.6,178.3 420.6,193.1 425.6,196.4 430.6,194.7 435.5,181.1 440.5,149.8 445.5,95.9 450.5,50.1 455.5,37.0 460.5,34.2 465.5,28.4 470.5,25.2 475.5,28.3 480.5,30.8 485.5,41.1 490.5,41.9 495.5,41.7 500.5,28.4 505.5,28.9 510.5,41.1 515.4,67.8 520.4,94.4 525.4,122.3 530.4,153.3 535.4,183.1 540.4,195.0 545.4,202.0 550.4,200.6 555.4,187.4 560.4,163.1 565.4,99.9 570.4,53.5 575.4,37.2 580.4,43.1 585.4,37.2 590.4,31.9 595.4,35.3 600.3,51.4 605.3,60.0 610.3,62.3 615.3,65.7 620.3,43.3 625.3,45.9 630.3,57.1 635.3,88.6 640.3,116.8 645.3,139.0 650.3,166.3 655.3,192.6 660.3,210.4 665.3,217.7 670.3,219.4 675.3,219.9 680.3,217.0 685.2,207.9 690.2,185.7 695.2,151.5 700.2,135.5 705.2,121.9 710.2,114.2 715.2,118.7 720.2,133.4 725.2,140.4 730.2,145.5 735.2,140.0 740.2,107.2 745.2,106.1 750.2,121.8 755.2,151.4 760.2,178.2 765.1,181.9 770.1,205.1 775.1,234.3 780.1,246.0 785.1,254.3 790.1,256.9 795.1,254.9 800.1,257.9 805.1,256.9 810.1,244.7 815.1,222.3 820.1,193.9 825.1,176.4 830.1,158.3 835.1,162.1 840.1,168.5 845.1,179.5 850.0,182.1 855.0,171.6 860.0,135.5 865.0,130.2 870.0,140.7 875.0,156.1 880.0,164.4 885.0,170.6 890.0,195.7 890.0,224.7 885.0,199.7 880.0,193.5 875.0,185.1 870.0,169.8 865.0,159.3 860.0,164.6 855.0,200.7 850.0,211.2 845.1,208.6 840.1,197.6 835.1,191.2 830.1,187.4 825.1,205.4 820.1,222.9 815.1,251.3 810.1,273.8 805.1,286.0 800.1,287.0 795.1,284.0 790.1,285.9 785.1,283.4 780.1,275.1 775.1,263.3 770.1,234.2 765.1,211.0 760.2,207.3 755.2,180.5 750.2,150.9 745.2,135.2 740.2,136.3 735.2,169.1 730.2,174.6 725.2,169.5 720.2,162.5 715.2,147.8 710.2,143.3 705.2,151.0 700.2,164.6 695.2,180.5 690.2,214.8 685.2,237.0 680.3,246.1 675.3,249.0 670.3,248.5 665.3,246.8 660.3,239.4 655.3,221.7 650.3,195.4 645.3,168.1 640.3,145.8 635.3,117.7 630.3,86.1 625.3,75.0 620.3,72.3 615.3,94.8 610.3,91.4 605.3,89.1 600.3,80.5 595.4,64.4 590.4,61.0 585.4,66.3 580.4,72.2 575.4,66.3 570.4,82.6 565.4,129.0 560.4,192.2 555.4,216.5 550.4,229.6 545.4,231.1 540.4,224.1 535.4,212.2 530.4,182.4 525.4,151.4 520.4,123.5 515.4,96.9 510.5,70.2 505.5,57.9 500.5,57.5 495.5,70.8 490.5,71.0 485.5,70.2 480.5,59.9 475.5,57.3 470.5,54.3 465.5,57.5 460.5,63.3 455.5,66.1 450.5,79.2 445.5,124.9 440.5,178.8 435.5,210.2 430.6,223.7 425.6,225.5 420.6,222.2 415.6,207.4 410.6,175.9 405.6,144.1 400.6,122.0 395.6,89.5 390.6,65.3 385.6,53.3 380.6,51.9 375.6,69.0 370.6,68.6 365.6,65.7 360.6,60.3 355.6,54.5 350.6,53.4 345.7,53.8 340.7,57.9 335.7,60.4 330.7,76.3 325.7,123.3 320.7,183.4 315.7,212.0 310.7,224.0 305.7,226.7 300.7,222.6 295.7,208.8 290.7,185.3 285.7,152.3 280.7,122.9 275.7,91.5 270.7,59.3 265.7,47.9 260.8,46.8 255.8,65.1 250.8,67.1 245.8,60.9 240.8,56.3 235.8,53.0 230.8,50.9 225.8,53.4 220.8,55.8 215.8,59.8 210.8,74.5 205.8,124.8 200.8,186.3 195.8,212.9 190.8,227.6 185.8,232.0 180.9,225.8 175.9,211.9 170.9,190.3 165.9,155.1 160.9,131.3 155.9,99.4 150.9,69.5 145.9,55.5 140.9,52.5 135.9,74.9 130.9,74.7 125.9,69.7 120.9,67.4 115.9,62.6 110.9,59.8 105.9,62.3 100.9,70.1 96.0,76.8 91.0,97.4 86.0,143.8 81.0,214.6 76.0,248.4 71.0,261.8 66.0,264.9 61.0,259.5 56.0,248.9" class="b95"/><polygon points="56.0,224.3 61.0,234.9 66.0,240.3 71.0,237.2 76.0,223.8 81.0,190.0 86.0,119.2 91.0,72.8 96.0,52.2 100.9,45.5 105.9,37.7 110.9,35.2 115.9,38.0 120.9,42.8 125.9,45.1 130.9,50.1 135.9,50.3 140.9,27.9 145.9,30.9 150.9,44.9 155.9,74.8 160.9,106.7 165.9,130.5 170.9,165.7 175.9,187.3 180.9,201.2 185.8,207.4 190.8,203.0 195.8,188.3 200.8,161.7 205.8,100.2 210.8,49.9 215.8,35.2 220.8,31.2 225.8,28.8 230.8,26.3 235.8,28.4 240.8,31.7 245.8,36.3 250.8,42.5 255.8,40.5 260.8,22.2 265.7,23.3 270.7,34.7 275.7,66.9 280.7,98.4 285.7,127.7 290.7,160.7 295.7,184.2 300.7,198.0 305.7,202.1 310.7,199.4 315.7,187.4 320.7,158.8 325.7,98.7 330.7,51.7 335.7,35.8 340.7,33.3 345.7,29.2 350.6,28.8 355.6,29.9 360.6,35.7 365.6,41.1 370.6,44.1 375.6,44.4 380.6,27.3 385.6,28.7 390.6,40.7 395.6,64.9 400.6,97.4 405.6,119.5 410.6,151.3 415.6,182.8 420.6,197.6 425.6,200.9 430.6,199.1 435.5,185.6 440.5,154.2 445.5,100.3 450.5,54.6 455.5,41.5 460.5,38.7 465.5,32.9 470.5,29.7 475.5,32.7 480.5,35.3 485.5,45.6 490.5,46.4 495.5,46.2 500.5,32.9 505.5,33.3 510.5,45.6 515.4,72.3 520.4,98.9 525.4,126.8 530.4,157.8 535.4,187.6 540.4,199.5 545.4,206.5 550.4,205.0 555.4,191.9 560.4,167.6 565.4,104.4 570.4,58.0 575.4,41.7 580.4,47.6 585.4,41.7 590.4,36.4 595.4,39.8 600.3,55.9 605.3,64.5 610.3,66.8 615.3,70.2 620.3,47.7 625.3,50.4 630.3,61.5 635.3,93.1 640.3,121.2 645.3,143.5 650.3,170.8 655.3,197.1 660.3,214.8 665.3,222.2 670.3,223.9 675.3,224.4 680.3,221.5 685.2,212.4 690.2,190.2 695.2,155.9 700.2,140.0 705.2,126.4 710.2,118.7 715.2,123.2 720.2,137.9 725.2,144.9 730.2,150.0 735.2,144.5 740.2,111.7 745.2,110.6 750.2,126.3 755.2,155.9 760.2,182.7 765.1,186.4 770.1,209.6 775.1,238.8 780.1,250.5 785.1,258.8 790.1,261.3 795.1,259.4 800.1,262.4 805.1,261.4 810.1,249.2 815.1,226.7 820.1,198.4 825.1,180.9 830.1,162.8 835.1,166.6 840.1,173.0 845.1,184.0 850.0,186.6 855.0,176.1 860.0,140.0 865.0,134.7 870.0,145.2 875.0,160.5 880.0,168.9 885.0,175.1 890.0,200.1 890.0,218.8 885.0,193.8 880.0,187.6 875.0,179.2 870.0,163.8 865.0,153.4 860.0,158.7 855.0,194.8 850.0,205.3 845.1,202.7 840.1,191.6 835.1,185.2 830.1,181.5 825.1,199.5 820.1,217.0 815.1,245.4 810.1,267.9 805.1,280.1 800.1,281.1 795.1,278.0 790.1,280.0 785.1,277.5 780.1,269.1 775.1,257.4 770.1,228.3 765.1,205.1 760.2,201.4 755.2,174.5 750.2,145.0 745.2,129.2 740.2,130.4 735.2,163.2 730.2,168.7 725.2,163.5 720.2,156.6 715.2,141.9 710.2,137.3 705.2,145.1 700.2,158.7 695.2,174.6 690.2,208.9 685.2,231.1 680.3,240.2 675.3,243.0 670.3,242.5 665.3,240.9 660.3,233.5 655.3,215.8 650.3,189.5 645.3,162.1 640.3,139.9 635.3,111.8 630.3,80.2 625.3,69.1 620.3,66.4 615.3,88.8 610.3,85.4 605.3,83.2 600.3,74.6 595.4,58.5 590.4,55.1 585.4,60.4 580.4,66.3 575.4,60.4 570.4,76.7 565.4,123.1 560.4,186.3 555.4,210.6 550.4,223.7 545.4,225.2 540.4,218.2 535.4,206.3 530.4,176.5 525.4,145.5 520.4,117.6 515.4,91.0 510.5,64.3 505.5,52.0 500.5,51.6 495.5,64.9 490.5,65.1 485.5,64.3 480.5,54.0 475.5,51.4 470.5,48.4 465.5,51.6 460.5,57.4 455.5,60.1 450.5,73.3 445.5,119.0 440.5,172.9 435.5,204.2 430.6,217.8 425.6,219.6 420.6,216.3 415.6,201.4 410.6,170.0 405.6,138.2 400.6,116.1 395.6,83.5 390.6,59.3 385.6,47.4 380.6,46.0 375.6,63.1 370.6,62.7 365.6,59.8 360.6,54.3 355.6,48.6 350.6,47.4 345.7,47.8 340.7,52.0 335.7,54.5 330.7,70.4 325.7,117.4 320.7,177.4 315.7,206.1 310.7,218.0 305.7,220.8 300.7,216.7 295.7,202.9 290.7,179.4 285.7,146.4 280.7,117.0 275.7,85.6 270.7,53.3 265.7,42.0 260.8,40.9 255.8,59.2 250.8,61.1 245.8,55.0 240.8,50.4 235.8,47.1 230.8,45.0 225.8,47.4 220.8,49.9 215.8,53.9 210.8,68.6 205.8,118.9 200.8,180.4 195.8,207.0 190.8,221.6 185.8,226.1 180.9,219.9 175.9,206.0 170.9,184.4 165.9,149.2 160.9,125.4 155.9,93.5 150.9,63.6 145.9,49.6 140.9,46.6 135.9,69.0 130.9,68.8 125.9,63.8 120.9,61.5 115.9,56.7 110.9,53.9 105.9,56.3 100.9,64.2 96.0,70.9 91.0,91.5 86.0,137.8 81.0,208.7 76.0,242.5 71.0,255.8 66.0,259.0 61.0,253.6 56.0,242.9" class="b80"/><polyline points="56.0,233.9 61.0,244.6 66.0,250.0 71.0,246.8 76.0,233.5 81.0,199.7 86.0,128.8 91.0,82.5 96.0,61.9 100.9,55.2 105.9,47.3 110.9,44.9 115.9,47.7 120.9,52.5 125.9,54.8 130.9,59.8 135.9,60.0 140.9,37.6 145.9,40.6 150.9,54.6 155.9,84.5 160.9,116.4 165.9,140.2 170.9,175.4 175.9,197.0 180.9,210.9 185.8,217.1 190.8,212.6 195.8,198.0 200.8,171.4 205.8,109.9 210.8,59.6 215.8,44.9 220.8,40.9 225.8,38.4 230.8,36.0 235.8,38.1 240.8,41.4 245.8,46.0 250.8,52.1 255.8,50.2 260.8,31.9 265.7,33.0 270.7,44.3 275.7,76.6 280.7,108.0 285.7,137.4 290.7,170.4 295.7,193.9 300.7,207.7 305.7,211.8 310.7,209.0 315.7,197.1 320.7,168.4 325.7,108.4 330.7,61.4 335.7,45.5 340.7,43.0 345.7,38.8 350.6,38.4 355.6,39.6 360.6,45.3 365.6,50.8 370.6,53.7 375.6,54.1 380.6,37.0 385.6,38.4 390.6,50.3 395.6,74.6 400.6,107.1 405.6,129.2 410.6,161.0 415.6,192.4 420.6,207.3 425.6,210.6 430.6,208.8 435.5,195.2 440.5,163.9 445.5,110.0 450.5,64.3 455.5,51.1 460.5,48.4 465.5,42.6 470.5,39.4 475.5,42.4 480.5,45.0 485.5,55.3 490.5,56.1 495.5,55.9 500.5,42.6 505.5,43.0 510.5,55.3 515.4,82.0 520.4,108.6 525.4,136.5 530.4,167.5 535.4,197.3 540.4,209.2 545.4,216.2 550.4,214.7 555.4,201.6 560.4,177.3 565.4,114.1 570.4,67.7 575.4,51.4 580.4,57.3 585.4,51.4 590.4,46.1 595.4,49.5 600.3,65.6 605.3,74.2 610.3,76.4 615.3,79.8 620.3,57.4 625.3,60.1 630.3,71.2 635.3,102.8 640.3,130.9 645.3,153.1 650.3,180.5 655.3,206.8 660.3,224.5 665.3,231.9 670.3,233.5 675.3,234.0 680.3,231.2 685.2,222.1 690.2,199.9 695.2,165.6 700.2,149.7 705.2,136.1 710.2,128.3 715.2,132.9 720.2,147.6 725.2,154.5 730.2,159.7 735.2,154.2 740.2,121.4 745.2,120.2 750.2,136.0 755.2,165.5 760.2,192.4 765.1,196.1 770.1,219.3 775.1,248.4 780.1,260.1 785.1,268.5 790.1,271.0 795.1,269.0 800.1,272.1 805.1,271.1 810.1,258.9 815.1,236.4 820.1,208.0 825.1,190.5 830.1,172.5 835.1,176.2 840.1,182.6 845.1,193.7 850.0,196.3 855.0,185.8 860.0,149.7 865.0,144.4 870.0,154.8 875.0,170.2 880.0,178.6 885.0,184.8 890.0,209.8" class="fc"/><polyline points="56.0,230.4 61.0,240.3 66.0,244.3 71.0,240.3 76.0,225.3 81.0,191.4 86.0,123.4 91.0,68.7 96.0,51.6 100.9,42.1 105.9,38.7 110.9,37.4 115.9,36.1 120.9,38.7 125.9,42.0 130.9,45.7 135.9,47.4 140.9,27.9 145.9,29.7 150.9,42.2 155.9,76.7 160.9,114.0 165.9,138.3 170.9,168.7 175.9,197.1 180.9,210.9 185.8,216.0 190.8,212.5 195.8,200.1 200.8,169.5 205.8,107.6 210.8,59.0 215.8,44.3 220.8,39.6 225.8,36.9 230.8,34.0 235.8,34.2 240.8,44.8 245.8,50.4 250.8,54.0 255.8,53.4 260.8,37.7 265.7,33.7 270.7,50.6 275.7,75.0 280.7,107.2 285.7,131.2 290.7,160.8 295.7,189.2 300.7,198.7 305.7,207.9 310.7,202.8 315.7,186.4 320.7,161.9 325.7,112.5 330.7,66.2 335.7,53.7 340.7,53.0 345.7,48.0 350.6,40.5 355.6,45.5 360.6,47.9 365.6,60.4 370.6,62.7 375.6,61.3 380.6,44.8 385.6,48.0 390.6,60.0 395.6,85.5 400.6,110.9 405.6,138.7 410.6,169.0 415.6,193.0 420.6,205.7 425.6,214.0 430.6,210.1 435.5,197.9 440.5,172.6 445.5,110.6 450.5,67.5 455.5,54.3 460.5,58.9 465.5,50.1 470.5,46.9 475.5,44.7 480.5,57.3 485.5,60.5 490.5,69.2 495.5,71.6 500.5,46.5 505.5,45.4 510.5,51.8 515.4,82.5 520.4,110.4 525.4,133.7 530.4,163.5 535.4,195.6 540.4,208.0 545.4,214.8 550.4,212.0 555.4,197.8 560.4,172.2 565.4,115.7 570.4,68.5 575.4,45.8 580.4,45.2 585.4,46.6 590.4,50.4 595.4,44.4 600.3,57.8 605.3,70.3 610.3,75.5 615.3,72.3 620.3,57.7 625.3,63.3 630.3,83.0 635.3,117.7 640.3,142.1 645.3,158.8 650.3,187.0 655.3,217.3 660.3,231.0 665.3,239.2 670.3,237.3 675.3,236.5 680.3,238.7 685.2,230.4 690.2,205.5 695.2,179.2 700.2,151.1 705.2,141.3 710.2,133.7 715.2,137.9 720.2,148.1 725.2,156.5 730.2,158.8 735.2,149.9 740.2,125.3 745.2,124.9 750.2,130.9 755.2,159.5 760.2,179.5 765.1,193.2 770.1,222.6 775.1,244.7 780.1,257.1 785.1,263.7 790.1,266.0 795.1,261.6 800.1,265.1 805.1,270.6 810.1,252.0 815.1,228.2 820.1,202.2 825.1,182.7 830.1,163.4 835.1,167.5 840.1,175.5 845.1,182.2 850.0,185.9 855.0,176.1 860.0,151.0 865.0,146.7 870.0,162.4 875.0,176.8 880.0,186.9 885.0,192.6 890.0,218.1" class="real"/><path d="M495.5,80.6 l5,-8 h-10z" class="v-dn"/><path d="M635.3,126.7 l5,-8 h-10z" class="v-dn"/></svg>
+    <div class="legend"><span class="sw real"></span>Demanda real <span class="sw fc"></span>Pronóstico <span class="sw b80"></span>Banda 80 % <span class="sw b95"></span>Banda 95 % <span class="tri up"></span>Real por encima <span class="tri dn"></span>Real por debajo</div>
+    <p class="cap">Alemania, 11–17 de noviembre de 2019 · LightGBM global</p></div>
+  <div class="insights">
+    <div class="ins warn"><b>Subestimar</b><span>falta generación: reserva cara o riesgo de déficit.</span></div>
+    <div class="ins"><b>Sobreestimar</b><span>se paga generación que no se usa.</span></div>
+    <div class="ins key"><b>Por eso entregamos un rango</b><span>con probabilidad declarada, y medimos cuántas veces la realidad cae fuera.</span></div>
   </div>
-  <div class="grid-2">
-    <div>
-      <h2>Panel OPSD Germany (50,401 horas en UTC)</h2>
-      <ul>
-        <li><strong>Fuente:</strong> Open Power System Data (v2020-10-06, ENTSO-E Transparency Platform), <code>2015-01-01 00:00</code> a <code>2020-09-30 23:00 UTC</code>.</li>
-        <li><strong>Huella SHA-256 verificada en tests:</strong> <code>b0aa4635...665ec</code>.</li>
-        <li><strong>Hueco documentado (Decisión D1):</strong> 24 h sin pronóstico del operador el 24-sep-2018 en DE y TransnetBW, imputado causalmente con rezago de 168 h (error 2,542 MW vs 14,712 MW de ffill 24 h).</li>
-        <li><strong>Coherencia jerárquica:</strong> Las 4 zonas TSO suman el total nacional <code>DE</code> (mediana cociente 1.000). <em>Prohibido sumar <code>DE</code> + las 4 zonas en estimaciones de impacto (doble conteo).</em></li>
-      </ul>
-      <table>
-        <thead>
-          <tr><th>Serie</th><th>Región TSO</th><th class="num">Demanda Media</th><th>Rasgo distintivo</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>DE</strong></td><td>Total Nacional</td><td class="num">55,859 MW</td><td>Suma de las 4 zonas TSO</td></tr>
-          <tr><td><strong>amprion</strong></td><td>Oeste</td><td class="num">21,116 MW</td><td>Mayor zona; pronóstico TSO muy preciso</td></tr>
-          <tr><td><strong>tennet</strong></td><td>Centro-Norte</td><td class="num">17,352 MW</td><td>ENTSO-E subestima sistemáticamente</td></tr>
-          <tr><td><strong>50hertz</strong></td><td>Este</td><td class="num">10,371 MW</td><td>Nivel subió +20.6 % entre 2015 y 2018</td></tr>
-          <tr><td><strong>transnetbw</strong></td><td>Sudoeste</td><td class="num">7,021 MW</td><td>Industrial; cae −32 % en feriados</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div>
-      <h2>Cinco extensiones respecto al análisis de clase</h2>
-      <table>
-        <thead>
-          <tr><th>En clase (Semana 6)</th><th>En este proyecto</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Solo carga nacional (<code>DE</code>)</td><td>Panel de <strong>4 zonas TSO + total nacional</strong> con modelo global</td></tr>
-          <tr><td>Solo pronóstico puntual</td><td><strong>Intervalos 80 % y 95 %</strong>, cobertura, violaciones sup./inf., Pinball, CRPS y Kupiec</td></tr>
-          <tr><td>Sin exógena ex-ante</td><td><code>tso_forecast</code> (publicado D-1, <strong>no es oracle</strong>) + ablación sin TSO</td></tr>
-          <tr><td>Sin benchmark externo</td><td>Comparación contra <strong>ENTSO-E</strong> en escenario principal y <strong>escenario justo</strong></td></tr>
-          <tr><td>Sin análisis de drift</td><td><strong>Concept drift real por COVID-19</strong> en mar–sep 2020 (−9.0 % en confinamiento)</td></tr>
-        </tbody>
-      </table>
-      <div class="callout">
-        <strong>Filtro anti-oracle de covariables:</strong> La generación solar y eólica observada (16 columnas) se excluye porque solo se conoce ex-post.
-      </div>
-    </div>
-  </div>
-  <div class="footer">
-    <span>Fuente: Wiese et al. (2019), Applied Energy · src/data.py</span>
-    <span>Diapositiva 2 / 12</span>
-  </div>
+</div>
 </section>
-
-<!-- SLIDE 3 -->
-<section class="slide">
-  <div class="slide-header">
-    <h1>3. Validación Walk-Forward sin Fugas y Protocolo Day-Ahead</h1>
-    <span class="slide-num">Diapositiva 3 / 12</span>
+<section class="slide" id="s3" aria-label="Diapositiva 3">
+  <header class="sh"><span class="kicker">Datos</span><span class="pg">03 / 12</span></header>
+  <h2>Cinco series de un mismo sistema, extendiendo lo visto en clase</h2>
+  <div class="split">
+  <div class="viz"><svg viewBox="0 0 520 160" class="chart" role="img" aria-label="Demanda media por zona"><g transform="translate(0,0)"><text x="0" y="16" class="lbl">Alemania (DE)</text><rect x="120" y="3" width="300.0" height="18" rx="2" class="zbar de"/><text x="426.0" y="17" class="val">55,859 MW</text></g><g transform="translate(0,32)"><text x="0" y="16" class="lbl">Amprion</text><rect x="120" y="3" width="113.4" height="18" rx="2" class="zbar"/><text x="239.4" y="17" class="val">21,116 MW</text></g><g transform="translate(0,64)"><text x="0" y="16" class="lbl">TenneT</text><rect x="120" y="3" width="93.2" height="18" rx="2" class="zbar"/><text x="219.2" y="17" class="val">17,352 MW</text></g><g transform="translate(0,96)"><text x="0" y="16" class="lbl">50Hertz</text><rect x="120" y="3" width="55.7" height="18" rx="2" class="zbar"/><text x="181.7" y="17" class="val">10,371 MW</text></g><g transform="translate(0,128)"><text x="0" y="16" class="lbl">TransnetBW</text><rect x="120" y="3" width="37.7" height="18" rx="2" class="zbar"/><text x="163.7" y="17" class="val">7,021 MW</text></g></svg><p class="cap">Demanda media 2015–2019 · las 4 zonas suman el total nacional</p></div>
+  <div class="insights">
+    <div class="ins"><b>En clase</b><span>solo la carga nacional y un pronóstico puntual.</span></div>
+    <div class="ins key"><b>Aquí</b><span>5 series, intervalos al 80 % y 95 %, drift COVID-19 y comparación justa con el operador.</span></div>
+    <div class="ins"><b>Datos verificables</b><span>50,401 horas · huella SHA-256 comprobada en cada prueba.</span></div>
   </div>
-  <h2>Esquema congelado en <code>outputs/folds.csv</code>: 19 folds mensuales con embargo de 24 h</h2>
-  <div class="callout">
-    <code>TRAIN EXPANSIVO [desde 2015-01-01 hasta train_end]</code> &nbsp;➔&nbsp; <strong><code>EMBARGO (24 h vacías)</code></strong> &nbsp;➔&nbsp; <code>TEST [1 mes: emisiones diarias 00:00 UTC de 24 h]</code>
-  </div>
-  <div class="grid-2">
-    <div>
-      <ul>
-        <li><strong>12 folds principales (<code>main</code>, ene–dic 2019):</strong> 8,760 h por zona (43,800 filas por modelo).</li>
-        <li><strong>7 folds de drift (<code>drift</code>, mar–sep 2020):</strong> 5,136 h por zona (25,680 filas por modelo). Evalúan el impacto del COVID-19 por separado (sin mezclar ene–feb 2020).</li>
-        <li><strong>Protocolo Day-Ahead (Decisión D2):</strong> Parámetros, hiperparámetros y escaladores se ajustan <strong>una sola vez por fold</strong> en el train. En cada emisión diaria (00:00 UTC) se actualiza el estado/rezagos solo con datos observados hasta $t - 1\text{ h}$.</li>
-        <li><strong>Validación interna (<code>inner_validation_split</code>):</strong> Últimos 28 días del train para elegir órdenes, ventanas, <em>early stopping</em> y residuos conformales. <strong>El test nunca se usa para calibrar ni elegir modelos.</strong></li>
-      </ul>
-    </div>
-    <div>
-      <table>
-        <thead>
-          <tr><th>Regla Anti-Leakage (<code>src/features.py</code>)</th><th>Verificación Automática (<code>pytest</code>)</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Ningún rezago menor al horizonte (24 h principal / 48 h justo)</td><td><code>test_lags_are_at_least_horizon</code></td></tr>
-          <tr><td>Alterar $y_{t_0}$ no cambia features hasta $t_0 + 23\text{ h}$ (o $+47\text{ h}$)</td><td><code>test_future_change_does_not_alter_past_features</code></td></tr>
-          <tr><td>Ventanas móviles causales (<code>shift(24)</code> antes de <code>rolling</code>)</td><td><code>test_fair_scenario_has_no_leakage</code></td></tr>
-          <tr><td>Escalado por zona (<code>zone_scale_</code>) aprendido solo en train</td><td><code>test_pipeline_fit_ignores_test_block</code></td></tr>
-          <tr><td>Contrato inmutable de 10 columnas y anidamiento 80 % ⊂ 95 %</td><td><code>test_validate_predictions_rejects_unnested_intervals</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-  <div class="footer">
-    <span>135 tests automatizados pasando al 100 % en pytest</span>
-    <span>Diapositiva 3 / 12</span>
-  </div>
+</div>
 </section>
-
-<!-- SLIDE 4 -->
-<section class="slide">
-  <div class="slide-header">
-    <h1>4. Mapa de las 4 Familias y 12 Modelos Evaluados</h1>
-    <span class="slide-num">Diapositiva 4 / 12</span>
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th>Modelo</th>
-        <th>Etapa / Familia</th>
-        <th>Pronóstico Puntual ($\hat{y}$)</th>
-        <th>Construcción de Intervalos 80 % y 95 %</th>
-        <th class="num">Tiempo Total (19 folds)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><strong>ENTSOE</strong></td>
-        <td>A · Benchmark Oficial</td>
-        <td>Pronóstico day-ahead publicado por el TSO</td>
-        <td>Cuantiles empíricos de errores en todo el train (D4)</td>
-        <td class="num">0.65 s (CPU)</td>
-      </tr>
-      <tr>
-        <td><strong>SNaive24 / SNaive168</strong></td>
-        <td>A · Baselines</td>
-        <td>Copia la demanda de hace 24 h / 168 h (1 semana)</td>
-        <td>Cuantiles empíricos de residuos en todo el train</td>
-        <td class="num">0.70 – 0.75 s (CPU)</td>
-      </tr>
-      <tr>
-        <td><strong>ETS(A,N,A)</strong></td>
-        <td>A · Espacio de Estados</td>
-        <td>Suavizado exponencial ($m=24$, ventana 365 d, D5)</td>
-        <td>Intervalo gaussiano analítico de <code>statsmodels</code></td>
-        <td class="num">95.2 s (CPU)</td>
-      </tr>
-      <tr>
-        <td><strong>ARIMA</strong></td>
-        <td>A · Espacio de Estados</td>
-        <td>AR con rezagos $[1,2,3,23,24,25,26]$ (ventana 365 d, D6)</td>
-        <td>Intervalo gaussiano de filtro de Kalman</td>
-        <td class="num">205.2 s (CPU)</td>
-      </tr>
-      <tr>
-        <td><strong>SARIMA</strong></td>
-        <td>A · Espacio de Estados</td>
-        <td>$\text{SARIMA}(1,0,1)(1,0,0)_{24}$ (ventana 365 d, D7)</td>
-        <td>Intervalo gaussiano de filtro de Kalman</td>
-        <td class="num">370.0 s (CPU)</td>
-      </tr>
-      <tr>
-        <td><strong>SARIMAX</strong></td>
-        <td>A · Estadístico con Exógena</td>
-        <td>$\text{SARIMA}(1,0,1)(1,0,0)_{24}$ + <code>tso_forecast</code> (D8)</td>
-        <td>Intervalo gaussiano nativo de espacio de estados</td>
-        <td class="num">880.8 s (CPU)</td>
-      </tr>
-      <tr>
-        <td><strong>LGBM_local</strong></td>
-        <td>B · ML Local (GBDT)</td>
-        <td>1 modelo LightGBM por zona (pérdida L1 / mediana)</td>
-        <td>Conformal sobre residuos de validación interna (28 d)</td>
-        <td class="num">150.2 s (CPU, 4x)</td>
-      </tr>
-      <tr>
-        <td><strong>LGBM_global</strong></td>
-        <td>B · ML Global (GBDT)</td>
-        <td>1 modelo global sobre las 5 series escaladas (L1)</td>
-        <td>Conformal por zona en validación interna (28 d, E6)</td>
-        <td class="num">199.7 s (CPU, 4x)</td>
-      </tr>
-      <tr>
-        <td><strong>LSTM / NBEATS</strong></td>
-        <td>B · Deep Learning Global</td>
-        <td>Ventana pasada 168 h + covariables futuras 24 h (L1)</td>
-        <td>Conformal por zona en validación interna (28 d)</td>
-        <td class="num">40.3 s / 61.7 s (GPU)</td>
-      </tr>
-      <tr>
-        <td><strong>LGBM_quantile</strong></td>
-        <td>C · Probabilístico Directo</td>
-        <td>Mediana condicional directa <strong>$P_{50}$</strong> ($\tau=0.50$)</td>
-        <td><strong>5 LightGBM globales</strong> ($\tau \in \{0.025, 0.10, 0.50, 0.90, 0.975\}$) + <code>fix_quantile_crossing</code> (6.64 % corregidos)</td>
-        <td class="num">2,328 s reloj (9,136 s CPU)</td>
-      </tr>
-    </tbody>
-  </table>
-  <div class="callout">
-    <strong>Nota de comparabilidad:</strong> Los tiempos en GPU (RTX 5070 Ti para DL) y CPU (4 procesos paralelos para LightGBM) se reportan con su hardware para evitar falsa comparabilidad directa.
-  </div>
-  <div class="footer">
-    <span>Esquema común validado: outputs/predictions/*.csv (15 archivos, 1,042,200 filas totales)</span>
-    <span>Diapositiva 4 / 12</span>
-  </div>
+<section class="slide" id="s4" aria-label="Diapositiva 4">
+  <header class="sh"><span class="kicker">Método</span><span class="pg">04 / 12</span></header>
+  <h2>19 meses de prueba, siempre pronosticando un futuro que el modelo no vio</h2>
+  <div class="viz wide"><svg viewBox="0 0 900 250" class="chart" role="img" aria-label="19 folds walk-forward"><text x="70.0" y="246" class="axis">2015</text><line x1="70.0" x2="70.0" y1="0" y2="232" class="grid"/><text x="212.5" y="246" class="axis">2016</text><line x1="212.5" x2="212.5" y1="0" y2="232" class="grid"/><text x="355.4" y="246" class="axis">2017</text><line x1="355.4" x2="355.4" y1="0" y2="232" class="grid"/><text x="498.0" y="246" class="axis">2018</text><line x1="498.0" x2="498.0" y1="0" y2="232" class="grid"/><text x="640.5" y="246" class="axis">2019</text><line x1="640.5" x2="640.5" y1="0" y2="232" class="grid"/><text x="783.0" y="246" class="axis">2020</text><line x1="783.0" x2="783.0" y1="0" y2="232" class="grid"/><rect x="70.0" y="2.0" width="570.1" height="7.8" class="wf-train"/><rect x="640.5" y="1.0" width="12.1" height="9.8" class="wf-test"/><rect x="70.0" y="13.8" width="582.2" height="7.8" class="wf-train"/><rect x="652.6" y="12.8" width="10.9" height="9.8" class="wf-test"/><rect x="70.0" y="25.6" width="593.1" height="7.8" class="wf-train"/><rect x="663.5" y="24.6" width="12.1" height="9.8" class="wf-test"/><rect x="70.0" y="37.4" width="605.2" height="7.8" class="wf-train"/><rect x="675.6" y="36.4" width="11.7" height="9.8" class="wf-test"/><rect x="70.0" y="49.2" width="616.9" height="7.8" class="wf-train"/><rect x="687.3" y="48.2" width="12.1" height="9.8" class="wf-test"/><rect x="70.0" y="60.9" width="629.0" height="7.8" class="wf-train"/><rect x="699.4" y="59.9" width="11.7" height="9.8" class="wf-test"/><rect x="70.0" y="72.7" width="640.8" height="7.8" class="wf-train"/><rect x="711.2" y="71.7" width="12.1" height="9.8" class="wf-test"/><rect x="70.0" y="84.5" width="652.9" height="7.8" class="wf-train"/><rect x="723.3" y="83.5" width="12.1" height="9.8" class="wf-test"/><rect x="70.0" y="96.3" width="665.0" height="7.8" class="wf-train"/><rect x="735.4" y="95.3" width="11.7" height="9.8" class="wf-test"/><rect x="70.0" y="108.1" width="676.7" height="7.8" class="wf-train"/><rect x="747.1" y="107.1" width="12.1" height="9.8" class="wf-test"/><rect x="70.0" y="119.9" width="688.8" height="7.8" class="wf-train"/><rect x="759.2" y="118.9" width="11.7" height="9.8" class="wf-test"/><rect x="70.0" y="131.7" width="700.5" height="7.8" class="wf-train"/><rect x="770.9" y="130.7" width="12.1" height="9.8" class="wf-test"/><rect x="70.0" y="143.5" width="736.0" height="7.8" class="wf-train"/><rect x="806.4" y="142.5" width="12.1" height="9.8" class="wf-drift"/><rect x="70.0" y="155.3" width="748.1" height="7.8" class="wf-train"/><rect x="818.5" y="154.3" width="11.7" height="9.8" class="wf-drift"/><rect x="70.0" y="167.1" width="759.9" height="7.8" class="wf-train"/><rect x="830.3" y="166.1" width="12.1" height="9.8" class="wf-drift"/><rect x="70.0" y="178.8" width="772.0" height="7.8" class="wf-train"/><rect x="842.4" y="177.8" width="11.7" height="9.8" class="wf-drift"/><rect x="70.0" y="190.6" width="783.7" height="7.8" class="wf-train"/><rect x="854.1" y="189.6" width="12.1" height="9.8" class="wf-drift"/><rect x="70.0" y="202.4" width="795.8" height="7.8" class="wf-train"/><rect x="866.2" y="201.4" width="12.1" height="9.8" class="wf-drift"/><rect x="70.0" y="214.2" width="807.9" height="7.8" class="wf-train"/><rect x="878.3" y="213.2" width="11.7" height="9.8" class="wf-drift"/><text x="62" y="70.7" class="axis" text-anchor="end">2019</text><text x="62" y="188.6" class="axis" text-anchor="end">2020</text></svg>
+  <div class="legend"><span class="sw wf-train"></span>Entrenamiento (crece con el tiempo) <span class="sw wf-test"></span>Mes de prueba 2019 <span class="sw wf-drift"></span>Mes de prueba COVID-19 · entre ambos, 24 h de embargo</div></div>
+<div class="chips">
+  <span class="chip">Un solo pipeline de features, sin fugas</span>
+  <span class="chip">Hiperparámetros elegidos sin mirar el test</span>
+  <span class="chip">El test se mide una sola vez</span>
+</div>
 </section>
-
-<!-- SLIDE 5 -->
-<section class="slide">
-  <div class="slide-header">
-    <h1>5. Resultados por Zona en 2019 (12 Folds Principales, Escenario Principal)</h1>
-    <span class="slide-num">Diapositiva 5 / 12</span>
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th>Modelo</th>
-        <th class="num">DE (Total) MAE</th>
-        <th class="num">Amprion MAE</th>
-        <th class="num">TenneT MAE</th>
-        <th class="num">50Hertz MAE</th>
-        <th class="num">TransnetBW MAE</th>
-        <th class="num">MASE Medio (4 TSOs)</th>
-        <th class="num">MASE DE</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><strong>LGBM_global</strong></td>
-        <td class="num best">1,036.9 MW</td>
-        <td class="num">493.0 MW</td>
-        <td class="num">443.9 MW</td>
-        <td class="num">459.3 MW</td>
-        <td class="num best">186.8 MW</td>
-        <td class="num">0.563</td>
-        <td class="num best">0.437</td>
-      </tr>
-      <tr>
-        <td><strong>LGBM_quantile (P50)</strong></td>
-        <td class="num">1,040.7 MW</td>
-        <td class="num">493.7 MW</td>
-        <td class="num">444.9 MW</td>
-        <td class="num best">457.0 MW</td>
-        <td class="num">186.9 MW</td>
-        <td class="num best">0.562</td>
-        <td class="num">0.439</td>
-      </tr>
-      <tr>
-        <td><strong>LGBM_local</strong></td>
-        <td class="num">1,141.1 MW</td>
-        <td class="num">475.2 MW</td>
-        <td class="num">460.6 MW</td>
-        <td class="num">494.6 MW</td>
-        <td class="num">194.4 MW</td>
-        <td class="num">0.582</td>
-        <td class="num">0.481</td>
-      </tr>
-      <tr>
-        <td><strong>LSTM</strong></td>
-        <td class="num">1,223.1 MW</td>
-        <td class="num">598.0 MW</td>
-        <td class="num best">440.1 MW</td>
-        <td class="num">484.5 MW</td>
-        <td class="num">248.2 MW</td>
-        <td class="num">0.632</td>
-        <td class="num">0.516</td>
-      </tr>
-      <tr>
-        <td><strong>NBEATS</strong></td>
-        <td class="num">1,440.8 MW</td>
-        <td class="num">652.1 MW</td>
-        <td class="num">505.9 MW</td>
-        <td class="num">491.1 MW</td>
-        <td class="num">260.9 MW</td>
-        <td class="num">0.679</td>
-        <td class="num">0.607</td>
-      </tr>
-      <tr>
-        <td><strong>SARIMAX</strong></td>
-        <td class="num">1,117.1 MW</td>
-        <td class="num best">424.9 MW</td>
-        <td class="num">929.8 MW</td>
-        <td class="num">594.7 MW</td>
-        <td class="num">229.7 MW</td>
-        <td class="num">0.794</td>
-        <td class="num">0.471</td>
-      </tr>
-      <tr>
-        <td><strong>ENTSOE (Operador)</strong></td>
-        <td class="num">1,989.2 MW</td>
-        <td class="num">513.1 MW</td>
-        <td class="num">1,164.1 MW</td>
-        <td class="num">1,066.9 MW</td>
-        <td class="num">316.5 MW</td>
-        <td class="num">1.129</td>
-        <td class="num">0.839</td>
-      </tr>
-      <tr>
-        <td><strong>SNaive168</strong></td>
-        <td class="num">2,558.1 MW</td>
-        <td class="num">1,075.5 MW</td>
-        <td class="num">833.1 MW</td>
-        <td class="num">757.6 MW</td>
-        <td class="num">457.2 MW</td>
-        <td class="num">1.116</td>
-        <td class="num">1.080</td>
-      </tr>
-      <tr>
-        <td><strong>ARIMA / SARIMA / ETS / SNaive24</strong></td>
-        <td class="num">3,678–4,558 MW</td>
-        <td class="num">1,391–1,669 MW</td>
-        <td class="num">1,120–1,398 MW</td>
-        <td class="num">837–1,023 MW</td>
-        <td class="num">633–760 MW</td>
-        <td class="num">1.427–1.738</td>
-        <td class="num">1.549–1.919</td>
-      </tr>
-    </tbody>
-  </table>
-  <div class="callout">
-    <strong>Lecciones científicas:</strong> (1) Ningún modelo univariado sin la exógena del operador supera a copiar la semana pasada (<code>SNaive168</code>). (2) El aprendizaje global (<code>LGBM_global</code> y <code>LGBM_quantile</code>) reduce el MASE a ~0.44 en <code>DE</code>. (3) En <strong>Amprion</strong> sigue ganando <code>SARIMAX</code> (424.9 MW) y en <strong>TenneT</strong> <code>LSTM</code> (440.1 MW) o <code>LGBM_global_sin_tso</code> (414.2 MW en ablación).
-  </div>
-  <div class="footer">
-    <span>Fuente: outputs/results_all_main.csv (8,760 horas evaluadas por zona en 2019)</span>
-    <span>Diapositiva 5 / 12</span>
-  </div>
+<section class="slide" id="s5" aria-label="Diapositiva 5">
+  <header class="sh"><span class="kicker">Modelos</span><span class="pg">05 / 12</span></header>
+  <h2>De copiar la semana pasada a redes neuronales: 12 modelos, 4 familias</h2>
+  <div class="viz wide"><svg viewBox="0 -24 960 388" class="chart tall" role="img" aria-label="MASE por modelo"><text x="0" y="15" class="fam-t">Referencia</text><text x="318" y="16" class="lbl" text-anchor="end">Seasonal Naive 24</text><rect x="330" y="4" width="496.9" height="17" rx="2" fill="#b4bac3"/><text x="834.9" y="17" class="val">1.77</text><text x="318" y="43" class="lbl" text-anchor="end">Seasonal Naive 168</text><rect x="330" y="31" width="310.5" height="17" rx="2" fill="#b4bac3"/><text x="648.5" y="44" class="val">1.11</text><text x="318" y="70" class="lbl" text-anchor="end">ENTSO-E (operador)</text><rect x="330" y="58" width="299.8" height="17" rx="2" fill="#8b93a1"/><text x="637.8" y="71" class="val">1.07</text><line x1="0" x2="950" y1="85" y2="85" class="grid"/><text x="0" y="106" class="fam-t">Estadísticos</text><text x="318" y="107" class="lbl" text-anchor="end">ETS</text><rect x="330" y="95" width="431.1" height="17" rx="2" fill="#b4bac3"/><text x="769.1" y="108" class="val">1.54</text><text x="318" y="134" class="lbl" text-anchor="end">ARIMA</text><rect x="330" y="122" width="406.4" height="17" rx="2" fill="#b4bac3"/><text x="744.4" y="135" class="val">1.45</text><text x="318" y="161" class="lbl" text-anchor="end">SARIMA</text><rect x="330" y="149" width="436.4" height="17" rx="2" fill="#b4bac3"/><text x="774.4" y="162" class="val">1.56</text><text x="318" y="188" class="lbl" text-anchor="end">SARIMAX</text><rect x="330" y="176" width="204.1" height="17" rx="2" fill="#3b5bdb"/><text x="542.1" y="189" class="val strong">0.73</text><line x1="0" x2="950" y1="203" y2="203" class="grid"/><text x="0" y="224" class="fam-t">Machine Learning</text><text x="318" y="225" class="lbl" text-anchor="end">LightGBM local</text><rect x="330" y="213" width="157.3" height="17" rx="2" fill="#7fb8b0"/><text x="495.3" y="226" class="val strong">0.56</text><text x="318" y="252" class="lbl" text-anchor="end">LightGBM global</text><rect x="330" y="240" width="150.5" height="17" rx="2" fill="#0c8f7f"/><text x="488.5" y="253" class="val strong">0.54</text><text x="318" y="279" class="lbl" text-anchor="end">LightGBM cuantílico</text><rect x="330" y="267" width="150.5" height="17" rx="2" fill="#5fc2ae"/><text x="488.5" y="280" class="val strong">0.54</text><line x1="0" x2="950" y1="294" y2="294" class="grid"/><text x="0" y="315" class="fam-t">Deep Learning</text><text x="318" y="316" class="lbl" text-anchor="end">LSTM</text><rect x="330" y="304" width="170.5" height="17" rx="2" fill="#a55ea8"/><text x="508.5" y="317" class="val strong">0.61</text><text x="318" y="343" class="lbl" text-anchor="end">N-BEATS</text><rect x="330" y="331" width="186.0" height="17" rx="2" fill="#d391c9"/><text x="524.0" y="344" class="val strong">0.66</text><line x1="0" x2="950" y1="358" y2="358" class="grid"/><line x1="610.0" x2="610.0" y1="-6" y2="358" class="one"/><text x="616.0" y="-10" class="axis tag-red">1.0 = copiar la semana pasada</text></svg></div>
+<p class="cap center">MASE medio en 2019 sobre las 5 series · menor es mejor · en negrita, los que superan a copiar la semana pasada</p>
+<div class="callout">Solo los modelos que usan el pronóstico del operador o features ricas bajan de 1.0: <b>la complejidad sola no basta</b>.</div>
 </section>
-
-<!-- SLIDE 6 -->
-<section class="slide">
-  <div class="slide-header">
-    <h1>6. Evaluación Probabilística: Cobertura 80/95 %, Sharpness y CRPS</h1>
-    <span class="slide-num">Diapositiva 6 / 12</span>
-  </div>
-  <div class="fig-box">
-    <img src="../../outputs/figures/cobertura_por_modelo_2019.png" alt="Cobertura empírica vs nominal 2019">
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th>Modelo (Zona DE, 2019)</th>
-        <th class="num">Cobertura 80 %</th>
-        <th class="num">Cobertura 95 %</th>
-        <th class="num">Viol. Sup. 95 %</th>
-        <th class="num">Viol. Inf. 95 %</th>
-        <th class="num">Ancho 80 % (MW)</th>
-        <th class="num">Ancho 95 % (MW)</th>
-        <th class="num">Pinball P50</th>
-        <th class="num">CRPS Aprox.*</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><strong>LGBM_quantile</strong> (Cuantiles directos)</td>
-        <td class="num">0.696</td>
-        <td class="num">0.910</td>
-        <td class="num">5.41 % (474 h)</td>
-        <td class="num">3.58 % (314 h)</td>
-        <td class="num best">2,994.0</td>
-        <td class="num">5,477.6</td>
-        <td class="num">520.33</td>
-        <td class="num best">247.21 MW</td>
-      </tr>
-      <tr>
-        <td><strong>LGBM_global</strong> (Conformal 28 d)</td>
-        <td class="num">0.757</td>
-        <td class="num">0.905</td>
-        <td class="num">3.70 % (324 h)</td>
-        <td class="num">5.78 % (506 h)</td>
-        <td class="num">3,000.9</td>
-        <td class="num best">4,949.6</td>
-        <td class="num best">518.43</td>
-        <td class="num">247.71 MW</td>
-      </tr>
-      <tr>
-        <td><strong>SARIMAX</strong> (Gaussiano nativo)</td>
-        <td class="num best">0.839</td>
-        <td class="num best">0.956</td>
-        <td class="num best">2.75 % (241 h)</td>
-        <td class="num best">1.68 % (147 h)</td>
-        <td class="num">3,832.9</td>
-        <td class="num">5,862.0</td>
-        <td class="num">558.54</td>
-        <td class="num">255.33 MW</td>
-      </tr>
-      <tr>
-        <td><strong>LSTM</strong> (Conformal 28 d)</td>
-        <td class="num">0.769</td>
-        <td class="num">0.906</td>
-        <td class="num">4.10 % (359 h)</td>
-        <td class="num">5.26 % (461 h)</td>
-        <td class="num">3,366.7</td>
-        <td class="num">6,044.4</td>
-        <td class="num">611.56</td>
-        <td class="num">310.66 MW</td>
-      </tr>
-      <tr>
-        <td><strong>ENTSOE</strong> (Empírico train)</td>
-        <td class="num">0.746</td>
-        <td class="num">0.941</td>
-        <td class="num">4.14 % (363 h)</td>
-        <td class="num">1.78 % (156 h)</td>
-        <td class="num">4,885.2</td>
-        <td class="num">8,283.1</td>
-        <td class="num">994.62</td>
-        <td class="num">409.13 MW</td>
-      </tr>
-      <tr>
-        <td><strong>SNaive168</strong> (Empírico train)</td>
-        <td class="num">0.780</td>
-        <td class="num">0.945</td>
-        <td class="num">2.63 % (230 h)</td>
-        <td class="num">2.91 % (255 h)</td>
-        <td class="num">6,008.2</td>
-        <td class="num warn">18,027.8</td>
-        <td class="num">1,279.07</td>
-        <td class="num">732.13 MW</td>
-      </tr>
-    </tbody>
-  </table>
-  <div class="footer">
-    <span>*crps_approx = promedio de pinball loss sobre [0.025, 0.10, 0.50, 0.90, 0.975] (directos en LGBM_quantile; puntos de banda en el resto).</span>
-    <span>Diapositiva 6 / 12</span>
-  </div>
+<section class="slide" id="s6" aria-label="Diapositiva 6">
+  <header class="sh"><span class="kicker">Resultados</span><span class="pg">06 / 12</span></header>
+  <h2>LightGBM global gana en 3 de 5 zonas; SARIMAX sigue mejor en Amprion</h2>
+  <div class="viz wide"><svg viewBox="0 0 1000 400" class="chart tall" role="img" aria-label="Error relativo al operador por zona"><line x1="50" x2="990" y1="344.0" y2="344.0" class="grid"/><text x="42" y="349.0" class="axis" text-anchor="end">0</text><line x1="50" x2="990" y1="277.3" y2="277.3" class="grid"/><text x="42" y="282.3" class="axis" text-anchor="end">25</text><line x1="50" x2="990" y1="210.7" y2="210.7" class="grid"/><text x="42" y="215.7" class="axis" text-anchor="end">50</text><line x1="50" x2="990" y1="144.0" y2="144.0" class="grid"/><text x="42" y="149.0" class="axis" text-anchor="end">75</text><line x1="50" x2="990" y1="77.3" y2="77.3" class="zero"/><text x="42" y="82.3" class="axis" text-anchor="end">100</text><text x="988" y="69.3" class="axis" text-anchor="end">operador = 100</text><rect x="70.7" y="77.3" width="32.7" height="266.7" rx="2" fill="#8b93a1"/><text x="87.0" y="71.3" class="val" text-anchor="middle">100</text><rect x="107.3" y="194.2" width="32.7" height="149.8" rx="2" fill="#3b5bdb"/><text x="123.7" y="188.2" class="val" text-anchor="middle">56</text><rect x="144.0" y="180.0" width="32.7" height="164.0" rx="2" fill="#a55ea8"/><text x="160.3" y="174.0" class="val" text-anchor="middle">61</text><rect x="180.7" y="205.0" width="32.7" height="139.0" rx="2" fill="#0c8f7f" stroke="#101826" stroke-width="2.5"/><text x="197.0" y="199.0" class="val strong" text-anchor="middle">52</text><text x="144.0" y="372" class="lbl strong" text-anchor="middle">Alemania (DE)</text><text x="144.0" y="392" class="axis" text-anchor="middle">mejor: 1,037 MW</text><rect x="258.7" y="77.3" width="32.7" height="266.7" rx="2" fill="#8b93a1"/><text x="275.0" y="71.3" class="val" text-anchor="middle">100</text><rect x="295.3" y="123.2" width="32.7" height="220.8" rx="2" fill="#3b5bdb" stroke="#101826" stroke-width="2.5"/><text x="311.7" y="117.2" class="val strong" text-anchor="middle">83</text><rect x="332.0" y="33.2" width="32.7" height="310.8" rx="2" fill="#a55ea8"/><text x="348.3" y="27.2" class="val" text-anchor="middle">117</text><rect x="368.7" y="87.8" width="32.7" height="256.2" rx="2" fill="#0c8f7f"/><text x="385.0" y="81.8" class="val" text-anchor="middle">96</text><text x="332.0" y="372" class="lbl strong" text-anchor="middle">Amprion</text><text x="332.0" y="392" class="axis" text-anchor="middle">mejor: 425 MW</text><rect x="446.7" y="77.3" width="32.7" height="266.7" rx="2" fill="#8b93a1"/><text x="463.0" y="71.3" class="val" text-anchor="middle">100</text><rect x="483.3" y="131.0" width="32.7" height="213.0" rx="2" fill="#3b5bdb"/><text x="499.7" y="125.0" class="val" text-anchor="middle">80</text><rect x="520.0" y="243.2" width="32.7" height="100.8" rx="2" fill="#a55ea8" stroke="#101826" stroke-width="2.5"/><text x="536.3" y="237.2" class="val strong" text-anchor="middle">38</text><rect x="556.7" y="242.3" width="32.7" height="101.7" rx="2" fill="#0c8f7f"/><text x="573.0" y="236.3" class="val" text-anchor="middle">38</text><text x="520.0" y="372" class="lbl strong" text-anchor="middle">TenneT</text><text x="520.0" y="392" class="axis" text-anchor="middle">mejor: 440 MW</text><rect x="634.7" y="77.3" width="32.7" height="266.7" rx="2" fill="#8b93a1"/><text x="651.0" y="71.3" class="val" text-anchor="middle">100</text><rect x="671.3" y="195.4" width="32.7" height="148.6" rx="2" fill="#3b5bdb"/><text x="687.7" y="189.4" class="val" text-anchor="middle">56</text><rect x="708.0" y="222.9" width="32.7" height="121.1" rx="2" fill="#a55ea8"/><text x="724.3" y="216.9" class="val" text-anchor="middle">45</text><rect x="744.7" y="229.2" width="32.7" height="114.8" rx="2" fill="#0c8f7f" stroke="#101826" stroke-width="2.5"/><text x="761.0" y="223.2" class="val strong" text-anchor="middle">43</text><text x="708.0" y="372" class="lbl strong" text-anchor="middle">50Hertz</text><text x="708.0" y="392" class="axis" text-anchor="middle">mejor: 459 MW</text><rect x="822.7" y="77.3" width="32.7" height="266.7" rx="2" fill="#8b93a1"/><text x="839.0" y="71.3" class="val" text-anchor="middle">100</text><rect x="859.3" y="150.4" width="32.7" height="193.6" rx="2" fill="#3b5bdb"/><text x="875.7" y="144.4" class="val" text-anchor="middle">73</text><rect x="896.0" y="134.9" width="32.7" height="209.1" rx="2" fill="#a55ea8"/><text x="912.3" y="128.9" class="val" text-anchor="middle">78</text><rect x="932.7" y="186.6" width="32.7" height="157.4" rx="2" fill="#0c8f7f" stroke="#101826" stroke-width="2.5"/><text x="949.0" y="180.6" class="val strong" text-anchor="middle">59</text><text x="896.0" y="372" class="lbl strong" text-anchor="middle">TransnetBW</text><text x="896.0" y="392" class="axis" text-anchor="middle">mejor: 187 MW</text></svg><div class="legend"><span class="sw" style="background:#8b93a1"></span>ENTSO-E (operador)<span class="sw" style="background:#3b5bdb"></span>SARIMAX<span class="sw" style="background:#a55ea8"></span>LSTM<span class="sw" style="background:#0c8f7f"></span>LightGBM global</div></div>
+<p class="cap center">Error (MAE) de 2019 como % del error del operador · menor es mejor · borde oscuro = mejor de la zona</p>
+<div class="callout">En TenneT la LSTM gana por 4 MW, y sin el pronóstico sesgado del operador LightGBM baja a <b>414 MW</b>.</div>
 </section>
-
-<!-- SLIDE 7 -->
-<section class="slide">
-  <div class="slide-header">
-    <h1>7. Diagnóstico de Violaciones por Hora/Día y Test POF de Kupiec</h1>
-    <span class="slide-num">Diapositiva 7 / 12</span>
+<section class="slide" id="s7" aria-label="Diapositiva 7">
+  <header class="sh"><span class="kicker">Intervalos</span><span class="pg">07 / 12</span></header>
+  <h2>Las bandas prometen 95 %, pero los modelos de ML cubren algo menos</h2>
+  <div class="split">
+  <div class="viz"><svg viewBox="0 0 640 380" class="chart" role="img" aria-label="Cobertura frente a ancho"><rect x="64" y="16.0" width="552" height="98.1" class="okzone"/><line x1="64" x2="616" y1="74.9" y2="74.9" class="nominal"/><text x="72" y="67.9" class="axis">nominal 95 %</text><text x="56" y="315.4" class="axis" text-anchor="end">0.89</text><text x="56" y="236.9" class="axis" text-anchor="end">0.91</text><text x="56" y="158.4" class="axis" text-anchor="end">0.93</text><text x="56" y="79.9" class="axis" text-anchor="end">0.95</text><text x="125.3" y="354" class="axis" text-anchor="middle">5 GW</text><text x="248.0" y="354" class="axis" text-anchor="middle">6 GW</text><text x="370.7" y="354" class="axis" text-anchor="middle">7 GW</text><text x="493.3" y="354" class="axis" text-anchor="middle">8 GW</text><text x="616.0" y="354" class="axis" text-anchor="middle">9 GW</text><text x="352" y="376" class="axis" text-anchor="middle">ancho medio de la banda 95 % en DE → más angosto es más útil</text><text x="614" y="188.7" class="lbl" text-anchor="end">Seasonal Naive (fuera del gráfico): 0.945 con 18 GW →</text><circle cx="528.1" cy="111.0" r="8" fill="#8b93a1" class="dot"/><text x="516.1" y="133.0" class="lbl" text-anchor="end">ENTSO-E (operador) · 0.941</text><circle cx="231.1" cy="52.5" r="8" fill="#3b5bdb" class="dot"/><text x="243.1" y="57.5" class="lbl" text-anchor="start">SARIMAX · 0.956</text><circle cx="119.1" cy="250.3" r="8" fill="#0c8f7f" class="dot"/><text x="119.1" y="278.3" class="lbl" text-anchor="middle">LightGBM global · 0.905</text><circle cx="183.9" cy="231.9" r="8" fill="#5fc2ae" class="dot"/><text x="183.9" y="215.9" class="lbl" text-anchor="middle">LightGBM cuantílico · 0.910</text><circle cx="253.5" cy="246.0" r="8" fill="#a55ea8" class="dot"/><text x="265.5" y="248.0" class="lbl" text-anchor="start">LSTM · 0.906</text><circle cx="248.0" cy="287.6" r="8" fill="#d391c9" class="dot"/><text x="260.0" y="303.6" class="lbl" text-anchor="start">N-BEATS · 0.896</text></svg><p class="cap">Alemania (DE), 2019 · la franja sombreada es 0.94–0.965</p></div>
+  <div class="insights">
+    <div class="ins key"><b>SARIMAX</b><span>cumple el 95 % con una banda de 5.9 GW.</span></div>
+    <div class="ins warn"><b>LightGBM y LSTM</b><span>bandas más angostas, cubren 0.90–0.91: subestiman el riesgo.</span></div>
+    <div class="ins"><b>Seasonal Naive</b><span>cubre el 95 %, pero con 18 GW: inútil para operar.</span></div>
   </div>
-  <div class="fig-box">
-    <img src="../../outputs/figures/perfil_hora_error_violaciones_DE_2019.png" alt="Perfil horario de error y violaciones">
-  </div>
-  <div class="grid-2">
-    <div>
-      <h2>Dónde se concentran las violaciones superiores ($Y_t &gt; U_{95}$)</h2>
-      <ul>
-        <li><strong>Horas punta (08:00–19:59 Berlín):</strong> Las rampas matutinas (07:00–11:00) y el pico vespertino concentran las mayores tasas de violación superior.</li>
-        <li><strong>Feriados y post-feriados:</strong> El error se multiplica en feriados nacionales (MAE medio 644 MW) y 7 días después.</li>
-        <li><strong>Asimetría crítica en TenneT:</strong> El operador <code>ENTSOE</code> tiene <strong>10.89 % de violaciones superiores</strong> (954 h/año en déficit frente a 219 h esperadas). <code>LGBM_global</code> las reduce a 3.81 %.</li>
-      </ul>
-    </div>
-    <div>
-      <h2>Test de Kupiec ($\alpha = 0.05$) y límite de independencia</h2>
-      <ul>
-        <li><strong>Cobertura incondicional en 2019 ($n=8,760\text{ h}$):</strong> <code>SARIMAX</code> pasa Kupiec ($p &gt; 0.05$) en <strong>50Hertz ($p=0.256$) y TransnetBW ($p=0.300$)</strong>; <code>SNaive168</code> pasa en 4 zonas ($p \in [0.081, 0.732]$). Los modelos ML/DL y cuantílico rechazan $H_0$ ($p &lt; 0.001$) por sub-cobertura (0.86–0.92).</li>
-        <li><strong>Advertencia científica obligatoria:</strong> Kupiec POF asume ensayos Bernoulli independientes. En day-ahead se emiten bloques de 24 h con fuerte autocorrelación intradiaria; por tanto, los p-valores son <strong>diagnósticos descriptivos</strong>, no prueba de independencia condicional.</li>
-      </ul>
-    </div>
-  </div>
-  <div class="footer">
-    <span>Fuente: outputs/intervals_main.csv · src/metrics.py (kupiec_test)</span>
-    <span>Diapositiva 7 / 12</span>
-  </div>
+</div>
 </section>
-
-<!-- SLIDE 8 -->
-<section class="slide">
-  <div class="slide-header">
-    <h1>8. Concept Drift: Régimen Normal (2019) vs. COVID-19 (Mar–Sep 2020)</h1>
-    <span class="slide-num">Diapositiva 8 / 12</span>
+<section class="slide" id="s8" aria-label="Diapositiva 8">
+  <header class="sh"><span class="kicker">Robustez</span><span class="pg">08 / 12</span></header>
+  <h2>En el confinamiento, SARIMAX se adaptó mejor en el total nacional</h2>
+  <div class="split">
+  <div class="viz"><svg viewBox="0 0 600 360" class="chart" role="img" aria-label="MAE en DE, 2019 frente a 2020"><text x="230" y="16" class="axis strong-axis" text-anchor="middle">2019</text><text x="430" y="16" class="axis strong-axis" text-anchor="middle">COVID 2020</text><line x1="230" x2="230" y1="28" y2="340" class="grid"/><line x1="430" x2="430" y1="28" y2="340" class="grid"/><line x1="230" y1="44.5" x2="430" y2="198.3" stroke="#8b93a1" stroke-width="2.5" opacity="0.6"/><circle cx="230" cy="44.5" r="6" fill="#8b93a1"/><circle cx="430" cy="198.3" r="6" fill="#8b93a1"/><text x="216" y="49.5" class="lbl" text-anchor="end">ENTSO-E (operador) 1,989</text><text x="444" y="203.3" class="val" text-anchor="start">1,422</text><line x1="230" y1="252.3" x2="430" y2="227.0" stroke="#a55ea8" stroke-width="2.5" opacity="0.6"/><circle cx="230" cy="252.3" r="6" fill="#a55ea8"/><circle cx="430" cy="227.0" r="6" fill="#a55ea8"/><text x="216" y="257.3" class="lbl" text-anchor="end">LSTM 1,223</text><text x="444" y="232.0" class="val" text-anchor="start">1,316</text><line x1="230" y1="281.1" x2="430" y2="309.7" stroke="#3b5bdb" stroke-width="5" opacity="1"/><circle cx="230" cy="281.1" r="6" fill="#3b5bdb"/><circle cx="430" cy="309.7" r="6" fill="#3b5bdb"/><text x="216" y="286.1" class="lbl strong" text-anchor="end">SARIMAX 1,117</text><text x="444" y="329.1" class="val strong" text-anchor="start">1,012</text><line x1="230" y1="301.8" x2="430" y2="286.4" stroke="#5fc2ae" stroke-width="2.5" opacity="0.6"/><circle cx="230" cy="301.8" r="6" fill="#5fc2ae"/><circle cx="430" cy="286.4" r="6" fill="#5fc2ae"/><text x="216" y="306.8" class="lbl" text-anchor="end">LightGBM cuantílico 1,041</text><text x="444" y="310.1" class="val" text-anchor="start">1,097</text><line x1="230" y1="302.9" x2="430" y2="286.1" stroke="#0c8f7f" stroke-width="2.5" opacity="0.6"/><circle cx="230" cy="302.9" r="6" fill="#0c8f7f"/><circle cx="430" cy="286.1" r="6" fill="#0c8f7f"/><text x="216" y="325.8" class="lbl" text-anchor="end">LightGBM global 1,037</text><text x="444" y="291.1" class="val" text-anchor="start">1,099</text></svg><p class="cap">MAE en Alemania (MW): 2019 frente a marzo–septiembre de 2020</p></div>
+  <div class="insights">
+    <div class="ins"><b>−9 %</b><span>cayó la demanda en el confinamiento.</span></div>
+    <div class="ins key"><b>SARIMAX</b><span>bajó de 1,117 a 1,012 MW: actualiza su estado hora a hora.</span></div>
+    <div class="ins"><b>LightGBM</b><span>sigue primero en las 4 zonas, pero en DE empeora a 1,099 MW.</span></div>
   </div>
-  <div class="fig-box">
-    <img src="../../outputs/figures/drift_covid_2019_vs_2020_DE.png" alt="Drift COVID 2019 vs 2020">
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th>Zona</th>
-        <th>Mejor MAE 2019</th>
-        <th>Mejor MAE COVID 2020</th>
-        <th class="num">LGBM_quantile MAE 19 ➔ 20</th>
-        <th class="num">SARIMAX MAE 19 ➔ 20</th>
-        <th class="num">LGBM_quantile Cov95 19 ➔ 20</th>
-        <th class="num">ENTSOE Viol. Inf. 95 % (2020)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><strong>DE (Total)</strong></td>
-        <td><code>LGBM_global</code> (1,036.9)</td>
-        <td class="best"><code>SARIMAX</code> (1,011.8)</td>
-        <td class="num">1,040.7 ➔ 1,097.5 (+5.5 %)</td>
-        <td class="num best">1,117.1 ➔ 1,011.8 (−9.4 %)</td>
-        <td class="num">0.910 ➔ 0.927 (+1.7 pp)</td>
-        <td class="num warn">7.01 % (sobreestima)</td>
-      </tr>
-      <tr>
-        <td><strong>50hertz</strong></td>
-        <td><code>LGBM_quantile</code> ≈ <code>LGBM_global</code> (457.0 / 459.3)</td>
-        <td class="best"><code>LGBM_quantile</code> ≈ <code>LGBM_global</code> (387.7 / 387.8)</td>
-        <td class="num best">457.0 ➔ 387.7 (−15.2 %)</td>
-        <td class="num">594.7 ➔ 424.8 (−28.6 %)</td>
-        <td class="num">0.856 ➔ 0.906 (+5.0 pp)</td>
-        <td class="num warn">7.38 %</td>
-      </tr>
-      <tr>
-        <td><strong>amprion</strong></td>
-        <td><code>SARIMAX</code> (424.9)</td>
-        <td class="best"><code>LGBM_quantile</code> ≈ <code>LGBM_global</code> (495.3 / 495.8)</td>
-        <td class="num best">493.7 ➔ 495.3 (+0.3 %)</td>
-        <td class="num">424.9 ➔ 518.3 (+22.0 %)</td>
-        <td class="num">0.910 ➔ 0.903 (−0.7 pp)</td>
-        <td class="num warn">13.20 % (Cov95: 0.861)</td>
-      </tr>
-      <tr>
-        <td><strong>tennet</strong></td>
-        <td><code>LSTM</code> (440.1)</td>
-        <td class="best"><code>LGBM_global</code> = <code>LGBM_quantile</code> (516.6)</td>
-        <td class="num">444.9 ➔ 516.6 (+16.1 %)</td>
-        <td class="num">929.8 ➔ 722.1 (−22.3 %)</td>
-        <td class="num">0.863 ➔ 0.867 (+0.4 pp)</td>
-        <td class="num">1.29 %</td>
-      </tr>
-      <tr>
-        <td><strong>transnetbw</strong></td>
-        <td><code>LGBM_global</code> (186.8)</td>
-        <td class="best"><code>LGBM_quantile</code> = <code>LGBM_global</code> (177.9)</td>
-        <td class="num best">186.9 ➔ 177.9 (−4.8 %)</td>
-        <td class="num">229.7 ➔ 184.0 (−19.9 %)</td>
-        <td class="num">0.904 ➔ 0.911 (+0.7 pp)</td>
-        <td class="num">0.82 %</td>
-      </tr>
-    </tbody>
-  </table>
-  <div class="callout">
-    <strong>Diagnóstico de Drift (`drift_report()`):</strong> En el confinamiento (23-mar al 10-may 2020) la demanda cayó −9.0 % (−4.9 % ene–sep). El operador sobreestimó severamente en Amprion (13.2 % violaciones inferiores). <code>LGBM_quantile</code> y <code>LGBM_global</code> mantienen el menor MAE en las <strong>4 zonas TSO</strong> y mejoran su cobertura 95 %, mientras que en el agregado nacional <code>DE</code> gana <code>SARIMAX</code> (1,011.8 MW) gracias a la actualización diaria del estado de Kalman.
-  </div>
-  <div class="footer">
-    <span>Fuente: outputs/drift_report.csv (comparación limpia: 12 folds 2019 vs 7 folds mar–sep 2020)</span>
-    <span>Diapositiva 8 / 12</span>
-  </div>
+</div>
 </section>
-
-<!-- SLIDE 9 -->
-<section class="slide">
-  <div class="slide-header">
-    <h1>9. Caso 6.7: Escenario de Comparación Justa frente a ENTSO-E</h1>
-    <span class="slide-num">Diapositiva 9 / 12</span>
-  </div>
-  <div class="fig-box">
-    <img src="../../outputs/figures/error_por_anticipacion.png" alt="Error por hora de anticipación">
-  </div>
-  <div class="grid-2">
-    <div>
-      <h2>Por qué se requiere el escenario justo (D-1 08:00 UTC)</h2>
-      <ul>
-        <li>En el escenario principal (emisión D 00:00 UTC), los modelos conocen la demanda hasta D-1 23:00 (anticipación 1–24 h).</li>
-        <li>El operador ENTSO-E publica su pronóstico la mañana de D-1 con datos hasta <strong>D-1 07:00 UTC (anticipación 17–40 h)</strong>.</li>
-        <li>Como muestra la curva de anticipación, la ventaja de <code>SARIMAX</code> a $h=1$ (333 MW vs 1,719 MW) proviene de conocer la última hora; al alejarse a 17–40 h, <code>SARIMAX_justo</code> se degrada drásticamente.</li>
-      </ul>
-    </div>
-    <div>
-      <table>
-        <thead>
-          <tr>
-            <th>Zona (2019, 17–40 h)</th>
-            <th class="num">ENTSOE Oficial</th>
-            <th class="num">LGBM_global_justo</th>
-            <th class="num">SARIMAX_justo</th>
-            <th class="num">Ventaja LGBM vs ENTSOE</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>DE (Total)</strong></td>
-            <td class="num">1,989.2 MW</td>
-            <td class="num best">1,230.9 MW</td>
-            <td class="num">1,468.5 MW</td>
-            <td class="num best">−38.1 % (−758 MW)</td>
-          </tr>
-          <tr>
-            <td><strong>50hertz</strong></td>
-            <td class="num">1,066.9 MW</td>
-            <td class="num best">514.1 MW</td>
-            <td class="num">822.0 MW</td>
-            <td class="num best">−51.8 % (−553 MW)</td>
-          </tr>
-          <tr>
-            <td><strong>tennet</strong></td>
-            <td class="num">1,164.1 MW</td>
-            <td class="num best">516.5 MW</td>
-            <td class="num warn">1,951.5 MW</td>
-            <td class="num best">−55.6 % (−648 MW)</td>
-          </tr>
-          <tr>
-            <td><strong>transnetbw</strong></td>
-            <td class="num">316.5 MW</td>
-            <td class="num best">231.0 MW</td>
-            <td class="num">295.3 MW</td>
-            <td class="num best">−27.0 % (−86 MW)</td>
-          </tr>
-          <tr>
-            <td><strong>amprion</strong></td>
-            <td class="num">513.1 MW</td>
-            <td class="num">522.0 MW</td>
-            <td class="num best">498.5 MW</td>
-            <td class="num">+1.7 % (empate; gana SARIMAX)</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-  <div class="footer">
-    <span>Fuente exclusiva de métricas Caso 6.7: outputs/results_justo.csv y outputs/figures/error_por_anticipacion.png</span>
-    <span>Diapositiva 9 / 12</span>
-  </div>
+<section class="slide" id="s9" aria-label="Diapositiva 9">
+  <header class="sh"><span class="kicker">Frente al operador</span><span class="pg">09 / 12</span></header>
+  <h2>Con la misma información, LightGBM le gana a ENTSO-E en 4 de 5 zonas</h2>
+  <div class="split">
+  <div class="viz"><svg viewBox="0 0 620 330" class="chart" role="img" aria-label="Error según anticipación"><rect x="280.8" y="14" width="323.2" height="272" class="fairzone"/><text x="442.4" y="30" class="axis tag" text-anchor="middle">misma información que el operador</text><line x1="56" x2="604" y1="286.0" y2="286.0" class="grid"/><text x="48" y="290.0" class="axis" text-anchor="end">0</text><line x1="56" x2="604" y1="229.3" y2="229.3" class="grid"/><text x="48" y="233.3" class="axis" text-anchor="end">500</text><line x1="56" x2="604" y1="172.7" y2="172.7" class="grid"/><text x="48" y="176.7" class="axis" text-anchor="end">1,000</text><line x1="56" x2="604" y1="116.0" y2="116.0" class="grid"/><text x="48" y="120.0" class="axis" text-anchor="end">1,500</text><line x1="56" x2="604" y1="59.3" y2="59.3" class="grid"/><text x="48" y="63.3" class="axis" text-anchor="end">2,000</text><text x="56.0" y="306" class="axis" text-anchor="middle">1 h</text><text x="154.4" y="306" class="axis" text-anchor="middle">8 h</text><text x="280.8" y="306" class="axis" text-anchor="middle">17 h</text><text x="379.2" y="306" class="axis" text-anchor="middle">24 h</text><text x="491.6" y="306" class="axis" text-anchor="middle">32 h</text><text x="604.0" y="306" class="axis" text-anchor="middle">40 h</text><text x="338" y="326" class="axis" text-anchor="middle">horas de anticipación desde el último dato observado</text><polyline points="280.8,91.2 294.9,94.2 308.9,90.5 323.0,92.7 337.0,73.1 351.1,44.2 365.1,25.2 379.2,36.1 393.2,43.2 407.3,40.6 421.3,45.7 435.4,47.3 449.4,51.6 463.5,56.0 477.5,63.7 491.6,61.1 505.6,46.8 519.7,39.3 533.7,29.1 547.8,47.2 561.8,73.9 575.9,85.2 589.9,84.6 604.0,90.9" fill="none" stroke="#8b93a1" stroke-width="3" stroke-dasharray="" stroke-linejoin="round"/><polyline points="56.0,248.3 70.1,240.1 84.1,230.6 98.2,217.5 112.2,194.0 126.3,167.2 140.3,150.6 154.4,152.3 168.4,145.5 182.5,136.7 196.5,136.7 210.6,135.0 224.6,129.3 238.7,129.4 252.7,128.2 266.8,131.2 280.8,129.5 294.9,135.6 308.9,133.0 323.0,142.8 337.0,155.1 351.1,153.0 365.1,153.4 379.2,150.8" fill="none" stroke="#3b5bdb" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/><polyline points="56.0,179.8 70.1,178.5 84.1,179.0 98.2,178.9 112.2,177.7 126.3,176.3 140.3,172.8 154.4,170.7 168.4,162.0 182.5,159.0 196.5,158.0 210.6,156.6 224.6,150.6 238.7,150.6 252.7,148.9 266.8,151.3 280.8,158.5 294.9,162.9 308.9,171.4 323.0,178.0 337.0,184.9 351.1,180.5 365.1,177.2 379.2,179.9" fill="none" stroke="#0c8f7f" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/><polyline points="280.8,164.0 294.9,163.0 308.9,159.8 323.0,159.9 337.0,148.7 351.1,128.7 365.1,116.9 379.2,117.2 393.2,109.1 407.3,99.4 421.3,98.6 435.4,97.8 449.4,95.9 463.5,94.5 477.5,94.5 491.6,99.8 505.6,99.6 519.7,106.0 533.7,103.8 547.8,112.4 561.8,126.8 575.9,123.6 589.9,126.0 604.0,123.6" fill="none" stroke="#3b5bdb" stroke-width="2.5" stroke-dasharray="" stroke-linejoin="round"/><polyline points="280.8,150.8 294.9,153.2 308.9,153.6 323.0,156.7 337.0,156.3 351.1,154.6 365.1,148.0 379.2,146.6 393.2,140.4 407.3,138.0 421.3,133.7 435.4,134.6 449.4,133.4 463.5,131.0 477.5,129.9 491.6,129.6 505.6,138.2 519.7,147.3 533.7,155.5 547.8,154.6 561.8,161.2 575.9,160.8 589.9,156.4 604.0,151.8" fill="none" stroke="#0c8f7f" stroke-width="4" stroke-dasharray="" stroke-linejoin="round"/></svg><div class="legend"><span class="sw" style="background:#8b93a1;height:3px"></span>ENTSO-E<span class="sw" style="background:#0c8f7f;height:4px"></span>LightGBM, escenario justo<span class="sw" style="background:#3b5bdb;height:3px"></span>SARIMAX, escenario justo<span class="sw dashed"></span>Modelos con datos hasta las 23:00</div><p class="cap">Alemania (DE), 2019</p></div>
+  <div class="viz narrow"><h4 class="sub">Reducción del error frente a ENTSO-E (misma información)</h4><svg viewBox="0 0 400 170" class="chart" role="img" aria-label="Reducción del error frente al operador"><g transform="translate(0,0)"><text x="0" y="17" class="lbl">Alemania (DE)</text><rect x="118" y="3" width="129.6" height="20" rx="2" class="gain"/><text x="255.6" y="18" class="val strong">−38 %</text></g><g transform="translate(0,34)"><text x="0" y="17" class="lbl">Amprion</text><rect x="118" y="3" width="5.9" height="20" rx="2" class="tie"/><text x="131.9" y="18" class="val strong">empate</text></g><g transform="translate(0,68)"><text x="0" y="17" class="lbl">TenneT</text><rect x="118" y="3" width="189.2" height="20" rx="2" class="gain"/><text x="315.2" y="18" class="val strong">−56 %</text></g><g transform="translate(0,102)"><text x="0" y="17" class="lbl">50Hertz</text><rect x="118" y="3" width="176.2" height="20" rx="2" class="gain"/><text x="302.2" y="18" class="val strong">−52 %</text></g><g transform="translate(0,136)"><text x="0" y="17" class="lbl">TransnetBW</text><rect x="118" y="3" width="91.9" height="20" rx="2" class="gain"/><text x="217.9" y="18" class="val strong">−27 %</text></g></svg>
+    <div class="ins key"><b>Recomendación</b><span>usar el pronóstico de ENTSO-E como entrada de LightGBM, no reemplazarlo.</span></div></div>
+</div>
 </section>
-
-<!-- SLIDE 10 -->
-<section class="slide">
-  <div class="slide-header">
-    <h1>10. Traducción a Impacto Económico (Escenario con Supuestos Explícitos)</h1>
-    <span class="slide-num">Diapositiva 10 / 12</span>
-  </div>
-  <div class="callout-warn">
-    <strong>Declaración Metodológica de Escenario (No equivale a ahorro financiero probado):</strong><br>
-    • <strong>Física horaria:</strong> $|e_t|\text{ MW} \times 1\text{ h} = |e_t|\text{ MWh}$ de desbalance horario.<br>
-    • <strong>Supuesto explícito de penalización asimétrica:</strong> Costo por déficit ($Y_t &gt; \hat{Y}_t$, reserva positiva) = <strong>$65\text{ €/MWh}$</strong>; Costo por exceso ($Y_t &lt; \hat{Y}_t$, generación ociosa) = <strong>$35\text{ €/MWh}$</strong> (media simétrica $50\text{ €/MWh}$).<br>
-    • <strong>Sin doble conteo:</strong> Se reporta el Total Nacional (<code>DE</code>) separado de la suma de las 4 zonas TSO.
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th>Métrica de Negocio / Escenario (Año 2019, 8,760 h)</th>
-        <th class="num">ENTSOE (Oficial)</th>
-        <th class="num">LGBM_global_justo (D-1 08:00)</th>
-        <th class="num">LGBM_global (D 00:00)</th>
-        <th class="num">LGBM_quantile (D 00:00)</th>
-        <th class="num">SARIMAX (D 00:00)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><strong>MAE en DE (% sobre demanda media 55,859 MW)</strong></td>
-        <td class="num">1,989.2 MW (3.56 %)</td>
-        <td class="num">1,230.9 MW (2.20 %)</td>
-        <td class="num best">1,036.9 MW (1.86 %)</td>
-        <td class="num">1,040.7 MW (1.86 %)</td>
-        <td class="num">1,117.1 MW (2.00 %)</td>
-      </tr>
-      <tr>
-        <td><strong>Volumen anual de error en DE ($\sum |e_t|$, MWh)</strong></td>
-        <td class="num">17.43 M MWh</td>
-        <td class="num">10.78 M MWh</td>
-        <td class="num best">9.08 M MWh</td>
-        <td class="num">9.12 M MWh</td>
-        <td class="num">9.79 M MWh</td>
-      </tr>
-      <tr>
-        <td><strong>Volumen anual sumando las 4 zonas TSO (sin DE)</strong></td>
-        <td class="num">26.81 M MWh</td>
-        <td class="num">15.62 M MWh</td>
-        <td class="num">13.87 M MWh</td>
-        <td class="num best">13.86 M MWh</td>
-        <td class="num">19.09 M MWh</td>
-      </tr>
-      <tr>
-        <td><strong>Horas/año con riesgo de déficit ($Y_t &gt; P_{97.5}$ en DE)</strong></td>
-        <td class="num warn">363 h (TenneT: 954 h)</td>
-        <td class="num">310 h (TenneT: 430 h)</td>
-        <td class="num">324 h (TenneT: 334 h)</td>
-        <td class="num">474 h</td>
-        <td class="num best">241 h (Nominal: 219 h)</td>
-      </tr>
-      <tr>
-        <td><strong>Reducción ancho reserva 95 % en DE vs SNaive168 (18,028 MW)</strong></td>
-        <td class="num">8,283 MW (−54.1 %)</td>
-        <td class="num">5,719 MW (−68.3 %)</td>
-        <td class="num best">4,950 MW (−72.5 %)</td>
-        <td class="num">5,478 MW (−69.6 %)</td>
-        <td class="num">5,862 MW (−67.5 %)</td>
-      </tr>
-      <tr>
-        <td><strong>Costo bruto escenario en DE ($65\text{ € déficit} / 35\text{ € exceso}$)</strong></td>
-        <td class="num warn">~1,047 M€/año</td>
-        <td class="num best">~537 M€/año (−510 M€ vs ENTSO-E)</td>
-        <td class="num">~454 M€/año*</td>
-        <td class="num">~456 M€/año*</td>
-        <td class="num">~505 M€/año*</td>
-      </tr>
-    </tbody>
-  </table>
-  <div class="footer">
-    <span>* Emisión D 00:00 UTC: entre 14 y 16 h más de información que ENTSO-E, no comparable con el operador; la comparación válida es la del escenario justo · Cálculos sobre outputs/predictions/*.csv · Prohibido sumar DE con las 4 zonas TSO</span>
-    <span>Diapositiva 10 / 12</span>
-  </div>
+<section class="slide" id="s10" aria-label="Diapositiva 10">
+  <header class="sh"><span class="kicker">Impacto</span><span class="pg">10 / 12</span></header>
+  <h2>Menos error es menos energía desbalanceada y menos horas de riesgo</h2>
+  <div class="bignums">
+  <div class="big"><span class="from">17.4</span><span class="arrow">→</span><b>10.8</b><span class="unit">millones de MWh desbalanceados al año en DE</span></div>
+  <div class="big"><span class="from">363</span><span class="arrow">→</span><b>310</b><span class="unit">horas al año con la demanda por encima del P97.5</span></div>
+  <div class="big"><span class="from">1,047</span><span class="arrow">→</span><b>537</b><span class="unit">M€/año de costo de escenario (−510 M€)</span></div>
+</div>
+<p class="note">ENTSO-E frente a LightGBM global en el escenario justo (misma información), 2019. Costo con supuestos explícitos: 65 €/MWh si falta energía y 35 €/MWh si sobra. Es un escenario ilustrativo, no un ahorro contable demostrado.</p>
 </section>
-
-<!-- SLIDE 11 -->
-<section class="slide">
-  <div class="slide-header">
-    <h1>11. Mejor Modelo según Cada Caso (Sección 6 · <code>best_by_case</code>)</h1>
-    <span class="slide-num">Diapositiva 11 / 12</span>
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th>Caso</th>
-        <th>Segmento</th>
-        <th>Mejor Precisión (MAE)</th>
-        <th>Mejor Calibración (Cov 95 %)</th>
-        <th>Justificación y Regla de Decisión</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><strong>6.1 Zona</strong></td>
-        <td><code>DE</code>, <code>transnetbw</code>, <code>tennet</code></td>
-        <td class="best"><code>LGBM_global</code> (y <code>LSTM</code> en TenneT 2019: 440.1 MW)</td>
-        <td><code>SNaive168</code> (0.952) / Op.: <code>SARIMAX</code> (0.952–0.956)</td>
-        <td>El cross-learning domina en carga agregada e industrial; en TenneT sin TSO <code>LGBM_global_sin_tso</code> baja a 414.2 MW.</td>
-      </tr>
-      <tr>
-        <td><strong>6.1 Zona</strong></td>
-        <td><code>50hertz</code> / <code>amprion</code></td>
-        <td class="best">50Hertz: <code>LGBM_quantile</code> ≈ <code>LGBM_global</code> (431.4 / 432.9 MW)<br>Amprion: <code>SARIMAX</code> (459.4 MW)</td>
-        <td class="best">50Hertz: <code>SNaive24</code> / <code>SARIMAX</code> (0.953)<br>Amprion: <code>SARIMAX</code> (0.954)</td>
-        <td>En 50Hertz la pérdida cuantílica directa P50 mejora la robustez; en Amprion la exógena del TSO + filtro ARMA es óptima.</td>
-      </tr>
-      <tr>
-        <td><strong>6.2 Hora</strong></td>
-        <td><strong>Punta</strong> (08–19h) vs <strong>Valle</strong></td>
-        <td class="best">Punta: <code>LGBM_global</code> (582.6 MW)<br>Valle: <code>LGBM_global</code> (473.7 MW)</td>
-        <td>Punta: <code>SNaive24</code> (0.943)<br>Valle: <code>ARIMA</code> (0.949) / <code>SARIMAX</code></td>
-        <td>Los árboles capturan la rampa no lineal de las horas laborales sin degradarse en horas nocturnas.</td>
-      </tr>
-      <tr>
-        <td><strong>6.3 Día</strong></td>
-        <td><strong>Feriado / Fin de sem. / Laborable</strong></td>
-        <td class="best">Feriado: <code>LGBM_quantile</code> ≈ <code>LGBM_global</code> (644.2 / 650.0 MW)<br>Fin sem.: <code>LGBM_quantile</code> ≈ <code>LGBM_global</code> (470.1 / 470.6 MW)<br>Laborable: <code>LGBM_global</code> (547.7 MW)</td>
-        <td>Feriado: <code>ENTSOE</code> (0.922)<br>Fin sem.: <code>LGBM_global</code> (0.949)<br>Laborable: <code>SARIMAX</code> (0.944)</td>
-        <td>Ambos LightGBM empatan en días especiales (menos del 1 % de diferencia); <code>LGBM_global</code> es unas 46 veces más barato de entrenar.</td>
-      </tr>
-      <tr>
-        <td><strong>6.4 Régimen</strong></td>
-        <td><strong>2019 Normal</strong> vs <strong>COVID 2020</strong></td>
-        <td class="best">2019: <code>LGBM_global</code> (523.9 MW)<br>COVID 2020 (5 series): <code>LGBM_quantile</code> ≈ <code>LGBM_global</code> (535.0 / 535.4 MW)<br>COVID 2020 (<code>DE</code>): <code>SARIMAX</code> (1,011.8 MW)</td>
-        <td>2019: <code>SNaive24</code> (0.950) / <code>SARIMAX</code><br>COVID 2020: <code>LSTM</code> (0.938 media; 0.952 Amprion)</td>
-        <td>En las 4 zonas TSO ambos LightGBM empatan durante el COVID; en el total nacional <code>DE</code> gana <code>SARIMAX</code> por su actualización horaria de nivel.</td>
-      </tr>
-      <tr>
-        <td><strong>6.5 Decisión</strong></td>
-        <td><strong>Generación Base</strong> vs <strong>Reserva</strong></td>
-        <td class="best">Base ($P_{50}$ / CRPS): <code>LGBM_global</code> y <code>LGBM_quantile</code></td>
-        <td class="best">Reserva 95 %: <code>SARIMAX</code> (0.953–0.962 en 4 series)</td>
-        <td>Separar el motor puntual (LightGBM) del motor de banda de seguridad al 95 % (SARIMAX).</td>
-      </tr>
-      <tr>
-        <td><strong>6.6 Recursos</strong></td>
-        <td><strong>Bajo costo</strong> vs <strong>Sin restricción</strong></td>
-        <td class="best">Bajo costo (GPU): <code>LSTM</code> (40 s)<br>Sin restricción: <code>LGBM_global</code> (200 s CPU)</td>
-        <td>Bajo costo: <code>SNaive168</code> (0.955)<br>Sin restricción: <code>SARIMAX</code> (0.951)</td>
-        <td>En servidores CPU estándar, <code>LGBM_global</code> (3.3 min) domina en relación precisión/mantenimiento.</td>
-      </tr>
-    </tbody>
-  </table>
-  <div class="footer">
-    <span>Fuente: outputs/best_by_case_final.csv</span>
-    <span>Diapositiva 11 / 12</span>
-  </div>
+<section class="slide" id="s11" aria-label="Diapositiva 11">
+  <header class="sh"><span class="kicker">Decisión</span><span class="pg">11 / 12</span></header>
+  <h2>No hay un ganador único: el mejor modelo depende del caso</h2>
+  <div class="decisions"><div class="dec"><span class="case">Despacho base en DE, 50Hertz y TransnetBW</span><span class="pick" style="--c:#0c8f7f">LightGBM global</span><span class="why">menor error y más barato de entrenar</span></div><div class="dec"><span class="case">Amprion</span><span class="pick" style="--c:#3b5bdb">SARIMAX</span><span class="why">el operador es preciso y SARIMAX lo aprovecha</span></div><div class="dec"><span class="case">TenneT</span><span class="pick" style="--c:#0c8f7f">LightGBM sin el operador</span><span class="why">el pronóstico oficial está sesgado: 414 MW</span></div><div class="dec"><span class="case">Banda de reserva al 95 %</span><span class="pick" style="--c:#3b5bdb">SARIMAX</span><span class="why">la única cerca de la cobertura prometida</span></div><div class="dec"><span class="case">Cambio brusco de régimen (DE)</span><span class="pick" style="--c:#3b5bdb">SARIMAX</span><span class="why">se adapta hora a hora</span></div><div class="dec"><span class="case">Feriados, fines de semana</span><span class="pick" style="--c:#0c8f7f">LightGBM global</span><span class="why">empata con el cuantílico, 46 veces más rápido</span></div></div>
 </section>
-
-<!-- SLIDE 12 -->
-<section class="slide">
-  <div class="slide-header">
-    <h1>12. Límites, Monitoreo MLOps y Recomendación Final</h1>
-    <span class="slide-num">Diapositiva 12 / 12</span>
-  </div>
-  <div class="grid-2">
-    <div>
-      <h2>Recomendación Operativa frente a ENTSO-E</h2>
-      <ul>
-        <li><strong>Complementar, no descartar a ENTSO-E:</strong> Usar <code>tso_forecast</code> como predictor ex-ante dentro de <strong><code>LGBM_global</code> / <code>LGBM_quantile</code></strong> reduce el MAE en 38.1 % en <code>DE</code> en igualdad de condiciones (escenario justo).</li>
-        <li><strong>Excepción en TenneT:</strong> Desactivar <code>tso_forecast</code> y operar <strong><code>LGBM_global_sin_tso</code></strong> (MAE 414.2 MW) o <code>LSTM</code> para eliminar la subestimación crónica del operador.</li>
-        <li><strong>En Amprion y para reserva al 95 %:</strong> Mantener <strong><code>SARIMAX</code></strong> activo (cobertura 95 % de 0.953–0.962 y adaptación rápida ante shocks de nivel como COVID-19).</li>
-      </ul>
-      <h2>Límites y Trabajo Futuro</h2>
-      <ul>
-        <li>Codificar <strong>feriados regionales por población TSO</strong>.</li>
-        <li>Aplicar <strong>Conformalized Quantile Regression (CQR)</strong> con ventana de 90–365 días sobre <code>LGBM_quantile</code> para llevar su cobertura 95 % de ~0.91 a ~0.95.</li>
-        <li>Agregar <strong>reconciliación jerárquica</strong> entre las 4 zonas y <code>DE</code>.</li>
-      </ul>
-    </div>
-    <div>
-      <h2>Plan de Monitoreo MLOps (<code>reports/model_card.md</code>)</h2>
-      <table>
-        <thead>
-          <tr><th>Señal (Móvil 28 d)</th><th>Umbral Operativo*</th><th>Acción Automática / Humana</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Cobertura 80 %</strong></td>
-            <td class="warn">Fuera de [0.75, 0.85]</td>
-            <td>Recalibrar cuantiles con residuos recientes (CQR 90 d).</td>
-          </tr>
-          <tr>
-            <td><strong>Cobertura 95 %</strong></td>
-            <td class="warn">Fuera de [0.92, 0.98]</td>
-            <td>Conmutar banda de reserva a <code>SARIMAX</code>.</td>
-          </tr>
-          <tr>
-            <td><strong>Drift de MAE</strong></td>
-            <td class="warn">Deterioro &gt; 25 % vs referencia</td>
-            <td>Re-escalar <code>zone_scale_</code> con últimos 28 días y activar <code>SARIMAX</code> en <code>DE</code>.</td>
-          </tr>
-          <tr>
-            <td><strong>Violaciones Sup. 95 % en Punta</strong></td>
-            <td class="warn">&gt; 6.0 % (nom. 2.5 %; hoy 4.4–5.7 %)</td>
-            <td>Alerta de déficit en centro de control; auditar sesgo de <code>tso_forecast</code>.</td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="callout">
-        <em>*Reglas operativas de ingeniería asumidas (cap. 9 monografía), no umbrales regulatorios oficiales.</em>
-      </div>
-    </div>
-  </div>
-  <div class="footer">
-    <span>Proyecto OPSD Germany · Etapa C Completada y Auditada</span>
-    <span>Diapositiva 12 / 12</span>
-  </div>
+<section class="slide dark" id="s12" aria-label="Diapositiva 12">
+  <header class="sh"><span class="kicker">Cierre</span><span class="pg">12 / 12</span></header>
+  <h2>Listo para piloto, con tres mejoras antes de producción</h2>
+  <div class="cols3">
+  <div class="step"><span class="n">1</span><b>Calibrar las bandas</b><span>con CQR y por franja horaria: hoy cubren 0.90–0.91 en ML.</span></div>
+  <div class="step"><span class="n">2</span><b>Feriados regionales</b><span>ponderados por población: los feriados siguen siendo el caso con más error.</span></div>
+  <div class="step"><span class="n">3</span><b>Monitoreo</b><span>alerta si la cobertura al 80 % sale de 0.75–0.85 o el error sube más de 25 %.</span></div>
+</div>
+<div class="callout">Evidencia de backtest sobre datos públicos, 19 meses y 5 series. Reproducible desde cero: <code>git clone</code> + <code>pytest</code> + notebooks.</div>
 </section>
-
-</body>
-</html>
-
+<nav class="nav" aria-label="Navegación"><button id="prev" aria-label="Anterior">←</button><button id="next" aria-label="Siguiente">→</button></nav>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const bar=document.querySelector('.progress');
+function current(){let best=0,d=1e9;slides.forEach((s,i)=>{const t=Math.abs(s.getBoundingClientRect().top);if(t<d){d=t;best=i}});return best}
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:'smooth'})}
+document.addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(current()+1)}
+if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(current()-1)}
+if(e.key==='Home')go(0);if(e.key==='End')go(slides.length-1)});
+document.getElementById('prev').onclick=()=>go(current()-1);document.getElementById('next').onclick=()=>go(current()+1);
+const upd=()=>{bar.style.width=((current()+1)/slides.length*100)+'%'};document.addEventListener('scroll',upd,{passive:true});upd();
+</script>
+</body></html>
