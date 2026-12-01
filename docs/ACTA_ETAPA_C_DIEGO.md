@@ -1,6 +1,6 @@
 # Acta de Entrega y Certificación · Etapa C (Diego)
 
-- **Proyecto:** Pronóstico probabilístico de la demanda eléctrica horaria en Alemania (OPSD 2015–2020)
+- **Proyecto:** Pronóstico de la demanda eléctrica horaria en Alemania (OPSD 2015–2020)
 - **Responsable de Etapa C:** Diego (Rol C · Probabilístico, MLOps, Informe Final y Presentación Ejecutiva)
 - **Rama de trabajo:** `etapa-c-diego` (creada desde `main` en commit base `156d800`)
 - **Fecha de verificación:** 22 de noviembre de 2026 (entrega oficial: 30 de noviembre de 2026)

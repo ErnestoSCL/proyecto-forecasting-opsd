@@ -1,6 +1,8 @@
-# Pronóstico probabilístico de la demanda eléctrica horaria en Alemania
+# Pronóstico de la demanda eléctrica horaria en Alemania
 
 Proyecto final integrador del curso **Forecasting de Series Temporales: de modelos paramétricos a Deep Learning en producción**.
+
+**Autores:** Adrián Alfredo Huaranga Jonda · Ernesto Saniel Castro Lozano · Diego Ricardo Di Natale Rios
 
 > **Pregunta central:** bajo una validación temporal correcta, ¿qué familia de modelos produce el mejor pronóstico *day-ahead* de la demanda eléctrica por zona de transmisión en Alemania, y sus intervalos de predicción cumplen la cobertura que prometen?
 
@@ -162,9 +164,9 @@ Trabajo en relevo progresivo: **Adrián** (A) → **Ernesto** (B) → **Diego** 
 
 | Integrante | Rol | Tareas |
 |---|---|---|
-| Adrián | A · Datos y base estadística | [`docs/tareas/ADRIAN.md`](docs/tareas/ADRIAN.md) |
-| Ernesto | B · Machine Learning y Deep Learning | [`docs/tareas/ERNESTO.md`](docs/tareas/ERNESTO.md) |
-| Diego | C · Probabilístico, MLOps y comunicación | [`docs/tareas/DIEGO.md`](docs/tareas/DIEGO.md) |
+| Adrián Alfredo Huaranga Jonda | A · Datos y base estadística | [`docs/tareas/ADRIAN.md`](docs/tareas/ADRIAN.md) |
+| Ernesto Saniel Castro Lozano | B · Machine Learning y Deep Learning | [`docs/tareas/ERNESTO.md`](docs/tareas/ERNESTO.md) |
+| Diego Ricardo Di Natale Rios | C · Probabilístico, MLOps y comunicación | [`docs/tareas/DIEGO.md`](docs/tareas/DIEGO.md) |
 
 ## Datos y licencia
 

@@ -1,4 +1,4 @@
-# Proyecto final: pronóstico probabilístico de la demanda eléctrica horaria en Alemania
+# Proyecto final: pronóstico de la demanda eléctrica horaria en Alemania
 
 Documento de referencia del grupo. Reúne el enunciado del curso, las decisiones de diseño, el método, los criterios de evaluación y la organización del trabajo. Las tareas de cada integrante están en [`tareas/`](tareas/).
 
